@@ -12,14 +12,15 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:js/js.dart';
+import 'dart:js_interop';
+
 import 'package:react/react.dart' as react;
 import 'package:react/react_client/react_interop.dart';
 import 'package:react/react_client/js_backed_map.dart';
 
-final testFunctionComponent = ([Map props = const {}]) => React.createElement(allowInterop((jsProps, _) {
+final testFunctionComponent = ([Map props = const {}]) => React.createElement(((JsMap jsProps, JSAny? _) {
   return react.div({...JsBackedMap.fromJs(jsProps), 'isRenderResult': true});
-}), JsBackedMap.from(props).jsObject);
+}).toJS, JsBackedMap.from(props).jsObject);
 
 // TODO: Replace the above code with the registerFunctionComponent version below once react 5.3.0 is released.
 //final testFunctionComponent = react.registerFunctionComponent(_TestFunctionComponent,

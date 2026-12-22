@@ -12,9 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:js/js.dart';
+import 'dart:js_interop';
+
 import 'package:react/react.dart' as react show div;
-import 'package:react/react_client.dart';
+import 'package:react/react_client/component_factory.dart' show listifyAndJsifyChildren;
 import 'package:react/react_client/js_interop_helpers.dart';
 import 'package:react/react_client/react_interop.dart' show React, ReactClassConfig;
 
@@ -22,11 +23,11 @@ import 'package:react/react_client/react_interop.dart' show React, ReactClassCon
 final Function testJsComponentFactory = (() {
   var componentClass = React.createClass(ReactClassConfig(
     displayName: 'testJsComponent',
-    render: allowInterop(() => react.div({}, 'test js component'))
+    render: (() => react.div({}, 'test js component')).toJS,
   ));
 
   return ([props = const {}, children]) {
     return React.createElement(
-        componentClass, jsifyAndAllowInterop(props), listifyChildren(children));
+        componentClass, jsifyAndAllowInterop(props), listifyAndJsifyChildren(children));
   };
 })();
