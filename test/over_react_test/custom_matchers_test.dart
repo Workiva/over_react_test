@@ -23,6 +23,14 @@ import 'package:over_react_test/over_react_test.dart';
 import './helper_components/sample_component.dart';
 import './helper_components/sample_component2.dart';
 
+/// On DDC, `expect` failure formatting (`prettyPrint`) throws when the actual
+/// value is a frozen JS object (such as a dev-mode ReactElement), because it
+/// tries to stamp an identity hash code onto it.
+final _skipPrettyPrintFrozenObjectOnDdc =
+    const bool.fromEnvironment('dart.tool.dart2js')
+        ? false
+        : 'DDC cannot pretty-print frozen ReactElements in expect failure messages';
+
 /// Main entry point for CustomMatchers testing
 main() {
   group('CustomMatcher', () {
@@ -263,7 +271,7 @@ main() {
           test('(JS composite)', () {
             shouldFail(testJsComponentFactory(), hasProp('id', 'test'), matches(failMessagePattern));
           });
-        });
+        }, skip: _skipPrettyPrintFrozenObjectOnDdc);
 
         group('ReactComponent', () {
           test('(DOM)', () {
@@ -295,7 +303,7 @@ main() {
           test('(JS composite)', () {
             shouldFail(testJsComponentFactory({'id': 'different'}), hasProp('id', 'test'), matches(failMessagePattern));
           });
-        });
+        }, skip: _skipPrettyPrintFrozenObjectOnDdc);
 
         group('ReactComponent', () {
           test('(DOM)', () {

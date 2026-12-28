@@ -1,4 +1,7 @@
 # OverReact Test Changelog
+## Unreleased
+* Increase minimum Dart SDK version to 3.13.0 ([#187](https://github.com/Workiva/over_react_test/pull/187))
+
 ## 3.0.4
 * Allow analyzer 10 ([#177]https://github.com/Workiva/over_react_test/pull/177)
 
