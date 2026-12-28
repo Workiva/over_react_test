@@ -17,8 +17,7 @@ import 'package:over_react/over_react.dart';
 part 'test_common_component_nested2.over_react.g.dart';
 
 @Factory()
-UiFactory<TestCommonNested2Props> TestCommonNested2 =
-    _$TestCommonNested2; // ignore: undefined_identifier
+UiFactory<TestCommonNested2Props> TestCommonNested2 = _$TestCommonNested2; // ignore: undefined_identifier
 
 @Props()
 class _$TestCommonNested2Props extends UiProps {}
@@ -27,15 +26,14 @@ class _$TestCommonNested2Props extends UiProps {}
 class TestCommonNested2Component extends UiComponent<TestCommonNested2Props> {
   @override
   render() {
-    return (Dom.div()
-      ..addProps(copyUnconsumedDomProps())
-    )(props.children);
+    return (Dom.div()..addProps(copyUnconsumedDomProps()))(props.children);
   }
 }
 
 // AF-3369 This will be removed once the transition to Dart 2 is complete.
 // ignore: mixin_of_non_class, undefined_class
-class TestCommonNested2Props extends _$TestCommonNested2Props with _$TestCommonNested2PropsAccessorsMixin {
+class TestCommonNested2Props extends _$TestCommonNested2Props
+    with _$TestCommonNested2PropsAccessorsMixin {
   // ignore: undefined_identifier, undefined_class, const_initialized_with_non_constant_value
   static const PropsMeta meta = _$metaForTestCommonNested2Props;
 }

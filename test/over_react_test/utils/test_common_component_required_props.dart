@@ -17,8 +17,7 @@ import 'package:over_react/over_react.dart';
 part 'test_common_component_required_props.over_react.g.dart';
 
 @Factory()
-UiFactory<TestCommonRequiredProps> TestCommonRequired =
-    _$TestCommonRequired; // ignore: undefined_identifier
+UiFactory<TestCommonRequiredProps> TestCommonRequired = _$TestCommonRequired; // ignore: undefined_identifier
 
 @Props()
 class _$TestCommonRequiredProps extends UiProps {
@@ -37,9 +36,7 @@ class _$TestCommonRequiredProps extends UiProps {
 @Component()
 class TestCommonRequiredComponent extends UiComponent<TestCommonRequiredProps> {
   @override
-  get consumedProps => const [
-    TestCommonRequiredProps.meta,
-  ];
+  get consumedProps => const [TestCommonRequiredProps.meta];
 
   @override
   Map getDefaultProps() {
@@ -50,14 +47,14 @@ class TestCommonRequiredComponent extends UiComponent<TestCommonRequiredProps> {
   render() {
     return (Dom.div()
       ..addProps(copyUnconsumedDomProps())
-      ..className = forwardingClassNameBuilder().toClassName()
-    )(props.children);
+      ..className = forwardingClassNameBuilder().toClassName())(props.children);
   }
 }
 
 // AF-3369 This will be removed once the transition to Dart 2 is complete.
 // ignore: mixin_of_non_class, undefined_class
-class TestCommonRequiredProps extends _$TestCommonRequiredProps with _$TestCommonRequiredPropsAccessorsMixin {
+class TestCommonRequiredProps extends _$TestCommonRequiredProps
+    with _$TestCommonRequiredPropsAccessorsMixin {
   // ignore: undefined_identifier, undefined_class, const_initialized_with_non_constant_value
   static const PropsMeta meta = _$metaForTestCommonRequiredProps;
 }

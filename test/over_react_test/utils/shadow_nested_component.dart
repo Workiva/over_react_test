@@ -29,13 +29,19 @@ UiFactory<ShadowNestedProps> ShadowNested = uiForwardRef(
     final divRef = useRef<DivElement>();
 
     useEffect(() {
-	      var shadowRootFirstChild = DivElement()..dataset['test-id'] = props.shadowRootFirstChildTestId ?? 'shadowRootFirstChild';
-	      divRef.current!.attachShadow({'mode':'open'}).append(shadowRootFirstChild);
-	      react_dom.render(Fragment()(props.children), shadowRootFirstChild);
-	      return () => react_dom.unmountComponentAtNode(shadowRootFirstChild);
-	    }, []);
+      var shadowRootFirstChild = DivElement()
+        ..dataset['test-id'] =
+            props.shadowRootFirstChildTestId ?? 'shadowRootFirstChild';
+      divRef.current!
+          .attachShadow({'mode': 'open'})
+          .append(shadowRootFirstChild);
+      react_dom.render(Fragment()(props.children), shadowRootFirstChild);
+      return () => react_dom.unmountComponentAtNode(shadowRootFirstChild);
+    }, []);
 
-    return (Dom.div()..addTestId(props.shadowRootHostTestId ?? 'shadowRootHost')..ref = chainRefs(ref, divRef))();
+    return (Dom.div()
+      ..addTestId(props.shadowRootHostTestId ?? 'shadowRootHost')
+      ..ref = chainRefs(ref, divRef))();
   },
   _$ShadowNestedConfig, // ignore: undefined_identifier
 );

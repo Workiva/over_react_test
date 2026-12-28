@@ -52,10 +52,13 @@ export 'package:over_react/src/util/react_wrappers.dart';
 /// By default the rendered instance will be unmounted after the current test, to prevent this behavior set
 /// [autoTearDown] to false. If [autoTearDown] is set to true once it will, if provided, call [autoTearDownCallback]
 /// once the component has been unmounted.
-/* [1] */ render(dynamic component,
-    {bool autoTearDown = true,
-    Element? container,
-    Callback? autoTearDownCallback}) {
+/* [1] */
+render(
+  dynamic component, {
+  bool autoTearDown = true,
+  Element? container,
+  Callback? autoTearDownCallback,
+}) {
   var renderedInstance;
   component = component is component_base.UiProps ? component() : component;
 
@@ -83,7 +86,11 @@ export 'package:over_react/src/util/react_wrappers.dart';
 /// [autoTearDown] to false.
 ///
 /// See: <https://facebook.github.io/react/docs/test-utils.html#shallow-rendering>.
-ReactElement renderShallow(ReactElement instance, {bool autoTearDown = true, Callback? autoTearDownCallback}) {
+ReactElement renderShallow(
+  ReactElement instance, {
+  bool autoTearDown = true,
+  Callback? autoTearDownCallback,
+}) {
   var renderer = react_test_utils.createRenderer();
   if (autoTearDown) {
     addTearDown(() {
@@ -109,10 +116,8 @@ void unmount(dynamic instanceOrContainerNode) {
 
   if (instanceOrContainerNode is Element) {
     containerNode = instanceOrContainerNode;
-  } else if (
-      react_test_utils.isCompositeComponent(instanceOrContainerNode) ||
-      react_test_utils.isDOMComponent(instanceOrContainerNode)
-  ) {
+  } else if (react_test_utils.isCompositeComponent(instanceOrContainerNode) ||
+      react_test_utils.isDOMComponent(instanceOrContainerNode)) {
     try {
       containerNode = findDomNode(instanceOrContainerNode)?.parent;
     } catch (e) {
@@ -120,7 +125,7 @@ void unmount(dynamic instanceOrContainerNode) {
     }
   } else {
     throw ArgumentError(
-        '`instanceOrNode` must be null, a ReactComponent instance, or an Element. Was: $instanceOrContainerNode.'
+      '`instanceOrNode` must be null, a ReactComponent instance, or an Element. Was: $instanceOrContainerNode.',
     );
   }
 
@@ -135,12 +140,22 @@ void unmount(dynamic instanceOrContainerNode) {
 /// > If [component] is a function component, calling [renderAndGetDom] will throw a `StateError`.
 /// >
 /// > See `TestJacket.getNode` for more information about this limitation.
-Element? renderAndGetDom(dynamic component, {bool autoTearDown = true, Callback? autoTearDownCallback}) {
-  final renderedInstance = render(component, autoTearDown: autoTearDown, autoTearDownCallback: autoTearDownCallback);
+Element? renderAndGetDom(
+  dynamic component, {
+  bool autoTearDown = true,
+  Callback? autoTearDownCallback,
+}) {
+  final renderedInstance = render(
+    component,
+    autoTearDown: autoTearDown,
+    autoTearDownCallback: autoTearDownCallback,
+  );
 
-  if (!react_test_utils.isCompositeComponent(renderedInstance) && !react_test_utils.isDOMComponent(renderedInstance)) {
+  if (!react_test_utils.isCompositeComponent(renderedInstance) &&
+      !react_test_utils.isDOMComponent(renderedInstance)) {
     throw StateError(
-      'renderAndGetDom() is only supported when the rendered object is a DOM or composite (class based) component.');
+      'renderAndGetDom() is only supported when the rendered object is a DOM or composite (class based) component.',
+    );
   }
 
   return findDomNode(renderedInstance);
@@ -151,9 +166,16 @@ Element? renderAndGetDom(dynamic component, {bool autoTearDown = true, Callback?
 /// > If [component] is a function component, calling [renderAndGetComponent] will throw a `StateError`.
 /// >
 /// > See `TestJacket.getInstance` for more information about this limitation.
-react.Component? renderAndGetComponent(dynamic component,
-        {bool autoTearDown = true, Callback? autoTearDownCallback}) {
-  final renderedInstance = render(component, autoTearDown: autoTearDown, autoTearDownCallback: autoTearDownCallback);
+react.Component? renderAndGetComponent(
+  dynamic component, {
+  bool autoTearDown = true,
+  Callback? autoTearDownCallback,
+}) {
+  final renderedInstance = render(
+    component,
+    autoTearDown: autoTearDown,
+    autoTearDownCallback: autoTearDownCallback,
+  );
 
   // [1] Adding an additional check for dom components here because the current behavior when `renderedInstance` is
   //     a DOM component (Element) - is to return `null`. While that will most likely cause null exceptions once the
@@ -161,9 +183,10 @@ react.Component? renderAndGetComponent(dynamic component,
   //     to cause new exceptions in a scenario where the consumer was storing a null value and then simply
   //     not using it in their test.
   if (!react_test_utils.isCompositeComponent(renderedInstance) &&
-      /*[1]*/!react_test_utils.isDOMComponent(renderedInstance)) {
+      /*[1]*/ !react_test_utils.isDOMComponent(renderedInstance)) {
     throw StateError(
-      'renderAndGetComponent() is only supported when the rendered object is a composite (class based) component.');
+      'renderAndGetComponent() is only supported when the rendered object is a composite (class based) component.',
+    );
   }
 
   return getDartComponent(renderedInstance);
@@ -175,11 +198,15 @@ List<Element> _attachedReactContainers = [];
 /// Renders the component into a node attached to document.body as opposed to a detached node.
 ///
 /// Returns the rendered component.
-/* [1] */ renderAttachedToDocument(dynamic component,
-    {bool autoTearDown = true,
-    Element? container,
-    Callback? autoTearDownCallback}) {
-  final containerElement = container ??
+/* [1] */
+renderAttachedToDocument(
+  dynamic component, {
+  bool autoTearDown = true,
+  Element? container,
+  Callback? autoTearDownCallback,
+}) {
+  final containerElement =
+      container ??
       (DivElement()
         // Set arbitrary height and width for container to ensure nothing is cut off.
         ..style.setProperty('width', '800px')
@@ -199,7 +226,10 @@ List<Element> _attachedReactContainers = [];
     _attachedReactContainers.add(containerElement);
   }
 
-  return react_dom.render(component is component_base.UiProps ? component.build() : component, containerElement);
+  return react_dom.render(
+    component is component_base.UiProps ? component.build() : component,
+    containerElement,
+  );
 }
 
 /// Unmounts and removes the mount nodes for components rendered via [renderAttachedToDocument] that are not
@@ -244,12 +274,16 @@ final _EventSimulatorAlias mouseDown = react_test_utils.Simulate.mouseDown;
 final _EventSimulatorAlias mouseUp = react_test_utils.Simulate.mouseUp;
 
 /// Helper function to simulate mouseEnter events.
-final _EventSimulatorAlias mouseEnter = (componentOrNode, [Map? eventData = const {}]) =>
-    Simulate._mouseEnter(componentOrNode, jsifyAndAllowInterop(eventData));
+final _EventSimulatorAlias mouseEnter = (
+  componentOrNode, [
+  Map? eventData = const {},
+]) => Simulate._mouseEnter(componentOrNode, jsifyAndAllowInterop(eventData));
 
 /// Helper function to simulate mouseLeave events.
-final _EventSimulatorAlias mouseLeave = (componentOrNode, [Map? eventData = const {}]) =>
-    Simulate._mouseLeave(componentOrNode, jsifyAndAllowInterop(eventData));
+final _EventSimulatorAlias mouseLeave = (
+  componentOrNode, [
+  Map? eventData = const {},
+]) => Simulate._mouseLeave(componentOrNode, jsifyAndAllowInterop(eventData));
 
 @JS('React.addons.TestUtils.Simulate')
 abstract class Simulate {
@@ -263,7 +297,8 @@ abstract class Simulate {
 /// Returns whether [props] contains [key] with a value set to a space-delimited string containing [value].
 bool _hasTestId(Map props, String key, String value) {
   var testId = props[key];
-  return testId != null && splitSpaceDelimitedString(testId.toString()).contains(value);
+  return testId != null &&
+      splitSpaceDelimitedString(testId.toString()).contains(value);
 }
 
 /// Returns the first descendant of [root] that has its [key] test ID prop value set to a space-delimited string
@@ -296,7 +331,8 @@ bool _hasTestId(Map props, String key, String value) {
 ///
 /// It is recommended that, instead of setting this [key] prop manually, you should use the
 /// [UiProps.addTestId] method so the prop is only set in a test environment.
-/* [1] */ getByTestId(dynamic root, String value, {String key = defaultTestIdKey}) {
+/* [1] */
+getByTestId(dynamic root, String value, {String key = defaultTestIdKey}) {
   final results = getAllByTestId(root, value, key: key);
   return results.isEmpty ? null : results.first;
 }
@@ -343,22 +379,29 @@ bool _hasTestId(Map props, String key, String value) {
 ///
 /// It is recommended that, instead of setting this [key] prop manually, you should use the
 /// [UiProps.addTestId] method so the prop is only set in a test environment.
-List /* < [1] > */ getAllByTestId(dynamic root, String value, {String key = defaultTestIdKey}) {
+List /* < [1] > */ getAllByTestId(
+  dynamic root,
+  String value, {
+  String key = defaultTestIdKey,
+}) {
   if (root is react.Component) root = root.jsThis;
 
   if (isValidElement(root)) {
     return _getAllByTestIdShallow(root, value, key: key);
   }
 
-  return react_test_utils.findAllInRenderedTree(root, allowInterop((descendant) {
-    Map? props;
-    if (react_test_utils.isDOMComponent(descendant)) {
-      props = findDomNode(descendant)!.attributes;
-    } else if (react_test_utils.isCompositeComponent(descendant)) {
-      props = getProps(descendant);
-    }
-    return props != null && _hasTestId(props, key, value);
-  }));
+  return react_test_utils.findAllInRenderedTree(
+    root,
+    allowInterop((descendant) {
+      Map? props;
+      if (react_test_utils.isDOMComponent(descendant)) {
+        props = findDomNode(descendant)!.attributes;
+      } else if (react_test_utils.isCompositeComponent(descendant)) {
+        props = getProps(descendant);
+      }
+      return props != null && _hasTestId(props, key, value);
+    }),
+  );
 }
 
 /// Similar to [getAllByTestId], but filters out results that aren't Dart components.
@@ -381,11 +424,16 @@ List /* < [1] > */ getAllByTestId(dynamic root, String value, {String key = defa
 ///
 ///    // This returns [ `<Instance of 'ForwardsPropsComponent'>` ]
 ///    getAllComponentsByTestId(root, 'foo')
-List<T> getAllComponentsByTestId<T extends react.Component>(dynamic root, String value, {String key = defaultTestIdKey}) =>
-    getAllByTestId(root, value, key: key)
-        .map((element) => getDartComponent<T>(element)) // ignore: unnecessary_lambdas
-        .whereNotNull()
-        .toList();
+List<T> getAllComponentsByTestId<T extends react.Component>(
+  dynamic root,
+  String value, {
+  String key = defaultTestIdKey,
+}) => getAllByTestId(root, value, key: key)
+    .map(
+      (element) => getDartComponent<T>(element),
+    ) // ignore: unnecessary_lambdas
+    .whereNotNull()
+    .toList();
 
 /// Returns the [Element] of the first descendant of [root] that has its [key] prop value set to [value].
 ///
@@ -415,7 +463,11 @@ List<T> getAllComponentsByTestId<T extends react.Component>(dynamic root, String
 ///     getComponentRootDomByTestId(renderedInstance, 'value'); // returns the `outer` `<div>`
 ///
 /// Related: [queryByTestId].
-Element? getComponentRootDomByTestId(dynamic root, String value, {String key = defaultTestIdKey}) {
+Element? getComponentRootDomByTestId(
+  dynamic root,
+  String value, {
+  String key = defaultTestIdKey,
+}) {
   return findDomNode(getByTestId(root, value, key: key));
 }
 
@@ -453,15 +505,29 @@ Element? getComponentRootDomByTestId(dynamic root, String value, {String key = d
 ///     queryByTestId(renderedInstance, 'value'); // returns the `inner` `<div>`
 ///
 /// Related: [queryAllByTestId], [getComponentRootDomByTestId].
-Element? queryByTestId(dynamic root, String value, {String key = defaultTestIdKey, bool searchInShadowDom = false, int? shadowDepth}) {
+Element? queryByTestId(
+  dynamic root,
+  String value, {
+  String key = defaultTestIdKey,
+  bool searchInShadowDom = false,
+  int? shadowDepth,
+}) {
   ArgumentError.checkNotNull(root, 'root');
 
   final node = findDomNode(root);
   if (node == null) {
-    throw ArgumentError('findDomNode(root) must not be null. To use this function, your component must render DOM.');
+    throw ArgumentError(
+      'findDomNode(root) must not be null. To use this function, your component must render DOM.',
+    );
   }
 
-  var results = _findDeep(node, _makeTestIdSelector(value, key: key), searchInShadowDom: searchInShadowDom, findMany: false, depth: shadowDepth);
+  var results = _findDeep(
+    node,
+    _makeTestIdSelector(value, key: key),
+    searchInShadowDom: searchInShadowDom,
+    findMany: false,
+    depth: shadowDepth,
+  );
   return results.isNotEmpty ? results.first : null;
 }
 
@@ -503,30 +569,53 @@ Element? queryByTestId(dynamic root, String value, {String key = defaultTestIdKe
 ///     </div>
 ///
 ///     queryAllByTestId(renderedInstance, 'value'); // returns both `inner` `<div>`s
-List<Element> queryAllByTestId(dynamic root, String value, {String key = defaultTestIdKey, bool searchInShadowDom = false, int? shadowDepth}) {
+List<Element> queryAllByTestId(
+  dynamic root,
+  String value, {
+  String key = defaultTestIdKey,
+  bool searchInShadowDom = false,
+  int? shadowDepth,
+}) {
   ArgumentError.checkNotNull(root, 'root');
 
   final node = findDomNode(root);
   if (node == null) {
-    throw ArgumentError('findDomNode(root) must not be null. To use this function, your component must render DOM.');
+    throw ArgumentError(
+      'findDomNode(root) must not be null. To use this function, your component must render DOM.',
+    );
   }
 
-  return _findDeep(node, _makeTestIdSelector(value, key: key), searchInShadowDom: searchInShadowDom, findMany: true, depth: shadowDepth);
+  return _findDeep(
+    node,
+    _makeTestIdSelector(value, key: key),
+    searchInShadowDom: searchInShadowDom,
+    findMany: true,
+    depth: shadowDepth,
+  );
 }
 
-String _makeTestIdSelector(String value, {String key = defaultTestIdKey}) => '[$key~="$value"]';
+String _makeTestIdSelector(String value, {String key = defaultTestIdKey}) =>
+    '[$key~="$value"]';
 
-List<Element> _findDeep(Node root, String itemSelector, {bool searchInShadowDom = false, bool findMany = true, int? depth}) {
+List<Element> _findDeep(
+  Node root,
+  String itemSelector, {
+  bool searchInShadowDom = false,
+  bool findMany = true,
+  int? depth,
+}) {
   List<Element> nodes = [];
   void recursiveSeek(Node _root, int _currentDepth) {
     // The LHS type prevents `rootQuerySelectorAll` from returning `_FrozenElementList<JSObject<undefined>>` instead of `<Element>` in DDC
     final List<Element> Function(String) rootQuerySelectorAll;
-    if ( _root is ShadowRoot) {
+    if (_root is ShadowRoot) {
       rootQuerySelectorAll = _root.querySelectorAll;
     } else if (_root is Element) {
-      rootQuerySelectorAll =  _root.querySelectorAll;
+      rootQuerySelectorAll = _root.querySelectorAll;
     } else {
-      throw Exception('Unhandled node that is neither a ShadowRoot nor an Element: $_root');
+      throw Exception(
+        'Unhandled node that is neither a ShadowRoot nor an Element: $_root',
+      );
     }
     nodes.addAll(rootQuerySelectorAll(itemSelector));
     if (!findMany && nodes.isNotEmpty) {
@@ -534,12 +623,16 @@ List<Element> _findDeep(Node root, String itemSelector, {bool searchInShadowDom 
     }
     // This method of finding shadow roots may not be performant, but it's good enough for usage in tests.
     if (searchInShadowDom && (depth == null || _currentDepth < depth)) {
-      var foundShadows = rootQuerySelectorAll('*').map((el) => el.shadowRoot).whereNotNull().toList();
+      var foundShadows = rootQuerySelectorAll('*')
+          .map((el) => el.shadowRoot)
+          .whereNotNull()
+          .toList();
       for (var shadowRoot in foundShadows) {
         recursiveSeek(shadowRoot, _currentDepth + 1);
       }
     }
   }
+
   recursiveSeek(root, 0);
   return nodes;
 }
@@ -547,7 +640,11 @@ List<Element> _findDeep(Node root, String itemSelector, {bool searchInShadowDom 
 /// Returns the [react.Component] of the first descendant of [root] that has its [key] prop value set to [value].
 ///
 /// Returns null if no descendant has its [key] prop value set to [value].
-react.Component? getComponentByTestId(dynamic root, String value, {String key = defaultTestIdKey}) {
+react.Component? getComponentByTestId(
+  dynamic root,
+  String value, {
+  String key = defaultTestIdKey,
+}) {
   var instance = getByTestId(root, value, key: key);
   if (instance != null) {
     return getDartComponent(instance);
@@ -559,7 +656,11 @@ react.Component? getComponentByTestId(dynamic root, String value, {String key = 
 /// Returns the props of the first descendant of [root] that has its [key] prop value set to [value].
 ///
 /// Returns null if no descendant has its [key] prop value set to [value].
-Map? getPropsByTestId(dynamic root, String value, {String key = defaultTestIdKey}) {
+Map? getPropsByTestId(
+  dynamic root,
+  String value, {
+  String key = defaultTestIdKey,
+}) {
   var instance = getByTestId(root, value, key: key);
   if (instance != null) {
     return getProps(instance);
@@ -568,7 +669,11 @@ Map? getPropsByTestId(dynamic root, String value, {String key = defaultTestIdKey
   return null;
 }
 
-List<ReactElement> _getAllByTestIdShallow(ReactElement root, String value, {String key = defaultTestIdKey}) {
+List<ReactElement> _getAllByTestIdShallow(
+  ReactElement root,
+  String value, {
+  String key = defaultTestIdKey,
+}) {
   Iterable flattenChildren(dynamic children) sync* {
     if (children is Iterable) {
       yield* children.expand(flattenChildren);
@@ -599,20 +704,23 @@ List<ReactElement> _getAllByTestIdShallow(ReactElement root, String value, {Stri
 
 /// Returns all descendants of a component that contain the specified prop key.
 List findDescendantsWithProp(/* [1] */ root, dynamic propKey) {
-  List descendantsWithProp = react_test_utils.findAllInRenderedTree(root, allowInterop((descendant) {
-    if (descendant == root) {
-      return false;
-    }
+  List descendantsWithProp = react_test_utils.findAllInRenderedTree(
+    root,
+    allowInterop((descendant) {
+      if (descendant == root) {
+        return false;
+      }
 
-    Map? props;
-    if (react_test_utils.isDOMComponent(descendant)) {
-      props = findDomNode(descendant)!.attributes;
-    } else if (react_test_utils.isCompositeComponent(descendant)) {
-      props = getProps(descendant);
-    }
+      Map? props;
+      if (react_test_utils.isDOMComponent(descendant)) {
+        props = findDomNode(descendant)!.attributes;
+      } else if (react_test_utils.isCompositeComponent(descendant)) {
+        props = getProps(descendant);
+      }
 
-    return props != null && props.containsKey(propKey);
-  }));
+      return props != null && props.containsKey(propKey);
+    }),
+  );
 
   return descendantsWithProp;
 }

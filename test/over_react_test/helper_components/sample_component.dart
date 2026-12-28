@@ -4,7 +4,9 @@ import 'package:over_react/over_react.dart';
 
 part 'sample_component.over_react.g.dart';
 
-UiFactory<SampleProps> Sample = castUiFactory(_$Sample); // ignore: undefined_identifier
+UiFactory<SampleProps> Sample = castUiFactory(
+  _$Sample,
+); // ignore: undefined_identifier
 
 mixin SampleProps on UiProps {
   bool? shouldNeverBeNull;
@@ -35,29 +37,41 @@ class SampleComponent extends UiComponent2<SampleProps> {
 
   @override
   get propTypes => {
-        keyForProp((p) => p.shouldNeverBeNull): (props, info) {
-          if (props.shouldNeverBeNull == null) {
-            return PropError.required(info.propName, 'shouldNeverBeNull is necessary');
-          }
+    keyForProp((p) => p.shouldNeverBeNull): (props, info) {
+      if (props.shouldNeverBeNull == null) {
+        return PropError.required(
+          info.propName,
+          'shouldNeverBeNull is necessary',
+        );
+      }
 
-          if (props.shouldLog == false && (props.shouldAlwaysBeFalse ?? false) == false) {
-            return PropError.combination('shouldLog', 'shouldAlwaysBeFalse', 'logging is required');
-          }
+      if (props.shouldLog == false &&
+          (props.shouldAlwaysBeFalse ?? false) == false) {
+        return PropError.combination(
+          'shouldLog',
+          'shouldAlwaysBeFalse',
+          'logging is required',
+        );
+      }
 
-          if (props.shouldNeverBeNull == false) {
-            return PropError('shouldNeverBeNull', 'should not be false');
-          }
+      if (props.shouldNeverBeNull == false) {
+        return PropError('shouldNeverBeNull', 'should not be false');
+      }
 
-          return null;
-        },
-        keyForProp((p) => p.shouldAlwaysBeFalse): (props, info) {
-          if (props.shouldAlwaysBeFalse ?? false) {
-            return PropError.value(props.shouldAlwaysBeFalse, info.propName, 'shouldAlwaysBeFalse should never equal true.');
-          }
+      return null;
+    },
+    keyForProp((p) => p.shouldAlwaysBeFalse): (props, info) {
+      if (props.shouldAlwaysBeFalse ?? false) {
+        return PropError.value(
+          props.shouldAlwaysBeFalse,
+          info.propName,
+          'shouldAlwaysBeFalse should never equal true.',
+        );
+      }
 
-          return null;
-        },
-      };
+      return null;
+    },
+  };
 
   @override
   componentDidMount() {
@@ -80,10 +94,11 @@ class SampleComponent extends UiComponent2<SampleProps> {
       if (shouldLog) window.console.log('Logging a standard log');
       window.console.warn('And a third');
       return Dom.div()(
-          (Dom.button()
-            ..onClick = _handleOnClick
-            ..addTestId('ort_sample_component_button'))(),
-          props.children);
+        (Dom.button()
+          ..onClick = _handleOnClick
+          ..addTestId('ort_sample_component_button'))(),
+        props.children,
+      );
     }
   }
 

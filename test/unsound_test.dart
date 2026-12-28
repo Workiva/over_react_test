@@ -20,7 +20,8 @@ library over_react_test.test.unsound;
 import 'package:over_react/over_react.dart';
 import 'package:test/test.dart';
 
-import 'over_react_test_unsound/react_util_test.dart' as unsound_react_util_test;
+import 'over_react_test_unsound/react_util_test.dart'
+    as unsound_react_util_test;
 
 main() {
   enableTestMode();

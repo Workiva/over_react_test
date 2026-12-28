@@ -19,32 +19,31 @@ import './test_common_component_nested.dart';
 part 'test_common_component.over_react.g.dart';
 
 @Factory()
-UiFactory<TestCommonProps> TestCommon =
-    _$TestCommon; // ignore: undefined_identifier
+UiFactory<TestCommonProps> TestCommon = _$TestCommon; // ignore: undefined_identifier
 
 @Props()
-class _$TestCommonProps extends UiProps with
-    PropsThatShouldBeForwarded,
-    // ignore: mixin_of_non_class, undefined_class
-    $PropsThatShouldBeForwarded,
-    PropsThatShouldNotBeForwarded,
-    // ignore: mixin_of_non_class, undefined_class
-    $PropsThatShouldNotBeForwarded {}
+class _$TestCommonProps extends UiProps
+    with
+        PropsThatShouldBeForwarded,
+        // ignore: mixin_of_non_class, undefined_class
+        $PropsThatShouldBeForwarded,
+        PropsThatShouldNotBeForwarded,
+        // ignore: mixin_of_non_class, undefined_class
+        $PropsThatShouldNotBeForwarded {}
 
 @Component(subtypeOf: TestCommonNestedComponent)
 class TestCommonComponent extends UiComponent<TestCommonProps> {
   @override
   get consumedProps => const [
     TestCommonProps.meta,
-    PropsThatShouldNotBeForwarded.meta
+    PropsThatShouldNotBeForwarded.meta,
   ];
 
   @override
   render() {
     return (TestCommonNested()
       ..addProps(copyUnconsumedProps())
-      ..className = forwardingClassNameBuilder().toClassName()
-    )(props.children);
+      ..className = forwardingClassNameBuilder().toClassName())(props.children);
   }
 }
 
@@ -74,7 +73,8 @@ abstract class PropsThatShouldNotBeForwarded {
 
 // AF-3369 This will be removed once the transition to Dart 2 is complete.
 // ignore: mixin_of_non_class, undefined_class
-class TestCommonProps extends _$TestCommonProps with _$TestCommonPropsAccessorsMixin {
+class TestCommonProps extends _$TestCommonProps
+    with _$TestCommonPropsAccessorsMixin {
   // ignore: undefined_identifier, undefined_class, const_initialized_with_non_constant_value
   static const PropsMeta meta = _$metaForTestCommonProps;
 }

@@ -21,24 +21,24 @@ main() {
   });
 }
 
-void sharedZoneRenderTests(Function(ReactElement element, {bool autoTearDown}) renderFunction) {
+void sharedZoneRenderTests(
+  Function(ReactElement element, {bool autoTearDown}) renderFunction,
+) {
   group('sharedZoneRenderTests:', () {
     setUp(() {
       setComponentZone(Zone.root);
     });
 
-    test(
-        'Component lifecycle methods can call `expect` statements passed in within a callback',
-        () {
+    test('Component lifecycle methods can call `expect` statements passed in within a callback', () {
       void testCallback() {
         expect(true, isFalse);
       }
 
       shouldFail(
-          () => renderFunction(
-              (Sample()..onComponentDidMount = testCallback)()),
-          returnsNormally,
-          contains('threw TestFailure'));
+        () => renderFunction((Sample()..onComponentDidMount = testCallback)()),
+        returnsNormally,
+        contains('threw TestFailure'),
+      );
     });
 
     group('Errors thrown when unmounting fails tests', () {
@@ -86,8 +86,10 @@ void sharedZoneRenderTests(Function(ReactElement element, {bool autoTearDown}) r
             } else {
               shouldError = false;
               tryCount++;
-              componentInstance =
-                  renderFunction((Sample()..shouldErrorInUnmount = true)(), autoTearDown: false);
+              componentInstance = renderFunction(
+                (Sample()..shouldErrorInUnmount = true)(),
+                autoTearDown: false,
+              );
             }
 
             componentInstance is TestJacket
@@ -118,8 +120,10 @@ void sharedZoneRenderTests(Function(ReactElement element, {bool autoTearDown}) r
             } else {
               shouldError = false;
               tryCount++;
-              componentInstance =
-                  renderFunction((Sample()..shouldErrorInUnmount = true)(), autoTearDown: false);
+              componentInstance = renderFunction(
+                (Sample()..shouldErrorInUnmount = true)(),
+                autoTearDown: false,
+              );
             }
           }, retry: 2);
 

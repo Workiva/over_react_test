@@ -28,11 +28,15 @@ import './utils/test_common_component_required_props_commponent2.dart';
 main() {
   group('commonComponentTests', () {
     // TODO: Improve / expand upon these tests.
-    group('should be a noop and pass when used with a legacy boilerplate component', () {
-      commonComponentTests(TestCommon, unconsumedPropKeys: [
-        PropsThatShouldBeForwarded.meta.keys,
-      ]);
-    });
+    group(
+      'should be a noop and pass when used with a legacy boilerplate component',
+      () {
+        commonComponentTests(
+          TestCommon,
+          unconsumedPropKeys: [PropsThatShouldBeForwarded.meta.keys],
+        );
+      },
+    );
 
     group('should pass when the correct unconsumed props are specified', () {
       commonComponentTests(
@@ -49,43 +53,46 @@ main() {
 
     group('should skip checking for certain props', () {
       final meta = getPropsMeta(new_boilerplate.TestCommonForwarding()());
-      final consumedKeys = meta!.forMixin(new_boilerplate.ShouldNotBeForwardedProps).keys;
+      final consumedKeys = meta!
+          .forMixin(new_boilerplate.ShouldNotBeForwardedProps)
+          .keys;
       final skippedKey = consumedKeys.first;
 
       commonComponentTests(
-        () => new_boilerplate.TestCommonForwarding()
-          ..propKeysToForwardAnyways = [skippedKey],
+        () =>
+            new_boilerplate.TestCommonForwarding()
+              ..propKeysToForwardAnyways = [skippedKey],
         getUnconsumedPropKeys: (meta) => [
           ...meta.forMixin(new_boilerplate.ShouldBeForwardedProps).keys,
         ],
-        getSkippedPropKeys: (meta) => [
-          skippedKey,
-        ],
+        getSkippedPropKeys: (meta) => [skippedKey],
       );
     });
 
     group('should pass when the correct required props are specified', () {
       group('when passed a UiComponent', () {
-        commonComponentTests(() => (TestCommonRequired()
-              ..bar = true
-              ..foobar = true
-              ..lateProp = true),
-            shouldTestRequiredProps: true,
-            shouldTestClassNameMerging: false,
-            shouldTestClassNameOverrides: false,
-            shouldTestPropForwarding: false,
+        commonComponentTests(
+          () => (TestCommonRequired()
+            ..bar = true
+            ..foobar = true
+            ..lateProp = true),
+          shouldTestRequiredProps: true,
+          shouldTestClassNameMerging: false,
+          shouldTestClassNameOverrides: false,
+          shouldTestPropForwarding: false,
         );
       });
 
       group('when passed a UiComponent2', () {
-        commonComponentTests(() => (TestCommonRequired2()
-              ..bar = true
-              ..foobar = true
-              ..lateProp = true),
-            shouldTestRequiredProps: true,
-            shouldTestClassNameMerging: false,
-            shouldTestClassNameOverrides: false,
-            shouldTestPropForwarding: false,
+        commonComponentTests(
+          () => (TestCommonRequired2()
+            ..bar = true
+            ..foobar = true
+            ..lateProp = true),
+          shouldTestRequiredProps: true,
+          shouldTestClassNameMerging: false,
+          shouldTestClassNameOverrides: false,
+          shouldTestPropForwarding: false,
         );
       });
     });
@@ -109,9 +116,13 @@ main() {
         // here!
 
         setUpAll(() {
-          expect(wasFactoryCalled, isFalse,
-              reason: 'factory arg was called within group, '
-                  'before consumer setUpAll blocks are called');
+          expect(
+            wasFactoryCalled,
+            isFalse,
+            reason:
+                'factory arg was called within group, '
+                'before consumer setUpAll blocks are called',
+          );
         });
 
         int setUpCallCount = 0;
@@ -119,9 +130,13 @@ main() {
           // Only do this the first time, since it gets called before every
           // test inside commonComponentTests.
           if (setUpCallCount == 0) {
-            expect(wasFactoryCalled, isFalse,
-                reason: 'factory arg was called within group, '
-                    'before consumer setUp blocks are called');
+            expect(
+              wasFactoryCalled,
+              isFalse,
+              reason:
+                  'factory arg was called within group, '
+                  'before consumer setUp blocks are called',
+            );
           }
           setUpCallCount++;
         });
@@ -134,26 +149,33 @@ main() {
 
       group('when passed a UiComponent', () {
         // todo create a new component for this
-        sharedTest(() => TestCommonRequired()
-          ..bar = true
-          ..foobar = true
-          ..lateProp = true);
+        sharedTest(
+          () => TestCommonRequired()
+            ..bar = true
+            ..foobar = true
+            ..lateProp = true,
+        );
       });
 
       group('when passed a UiComponent2', () {
         group('(old boilerplate)', () {
           // todo create a new component for this
-          sharedTest(() => TestCommonRequired2()
-            ..bar = true
-            ..foobar = true
-            ..lateProp = true);
+          sharedTest(
+            () => TestCommonRequired2()
+              ..bar = true
+              ..foobar = true
+              ..lateProp = true,
+          );
         });
 
         group('(new boilerplate)', () {
           // todo create a new component for this
-          sharedTest(new_boilerplate.TestCommonForwarding, getUnconsumedPropKeys: (meta) => [
-            ...meta.forMixin(new_boilerplate.ShouldBeForwardedProps).keys,
-          ]);
+          sharedTest(
+            new_boilerplate.TestCommonForwarding,
+            getUnconsumedPropKeys: (meta) => [
+              ...meta.forMixin(new_boilerplate.ShouldBeForwardedProps).keys,
+            ],
+          );
         });
       });
     });
@@ -162,7 +184,11 @@ main() {
       /// Declares a [group] in which tests declared via [testFunction] are expected to fail
       /// with an error matching [testFailureMatcher].
       @isTestGroup
-      void expectedFailGroup(String description, void Function() groupBody, {@required dynamic testFailureMatcher}) {
+      void expectedFailGroup(
+        String description,
+        void Function() groupBody, {
+        @required dynamic testFailureMatcher,
+      }) {
         group(description, () {
           int totalTestCount = 0;
           late List<TestFailure> testFailureErrors;
@@ -175,7 +201,7 @@ main() {
                 await testBody();
               } on TestFailure catch (e) {
                 testFailureErrors.add(e);
-              } catch(e, st) {
+              } catch (e, st) {
                 fail('Unexpected test error: $e\n$st');
               }
             });
@@ -188,11 +214,21 @@ main() {
           testFunction = test;
 
           test('(tests fail check)', () {
-            expect(testFailureErrors, isNotEmpty, reason: 'Expected at least 1 of $totalTestCount tests to fail');
             expect(
-                testFailureErrors,
-                everyElement(
-                    isA<TestFailure>().having((source) => source.message, 'error message', testFailureMatcher)));
+              testFailureErrors,
+              isNotEmpty,
+              reason: 'Expected at least 1 of $totalTestCount tests to fail',
+            );
+            expect(
+              testFailureErrors,
+              everyElement(
+                isA<TestFailure>().having(
+                  (source) => source.message,
+                  'error message',
+                  testFailureMatcher,
+                ),
+              ),
+            );
           });
         });
       }
@@ -216,25 +252,29 @@ main() {
         );
       }, testFailureMatcher: contains('Unexpected keys on forwarding target'));
 
-      expectedFailGroup('does not forward all of the unconsumed props in propsMeta -', () {
-        var factory = registerHelperComponent(
-          propsMeta: testPropsMeta,
-          consumedProps: [],
-          render: (component) => (Wrapper()
-            ..addAll(component.props)
-            ..remove('Foo.prop1'))(),
-        );
-        commonComponentTests(
-          factory,
-          getUnconsumedPropKeys: (meta) => [
-            ...meta.forMixin(DummyProps1).keys,
-            ...meta.forMixin(DummyProps2).keys,
-          ],
-          shouldTestClassNameMerging: false,
-          shouldTestRequiredProps: false,
-          shouldTestClassNameOverrides: false,
-        );
-      }, testFailureMatcher: contains('UnconsumedProps were not forwarded'));
+      expectedFailGroup(
+        'does not forward all of the unconsumed props in propsMeta -',
+        () {
+          var factory = registerHelperComponent(
+            propsMeta: testPropsMeta,
+            consumedProps: [],
+            render: (component) => (Wrapper()
+              ..addAll(component.props)
+              ..remove('Foo.prop1'))(),
+          );
+          commonComponentTests(
+            factory,
+            getUnconsumedPropKeys: (meta) => [
+              ...meta.forMixin(DummyProps1).keys,
+              ...meta.forMixin(DummyProps2).keys,
+            ],
+            shouldTestClassNameMerging: false,
+            shouldTestRequiredProps: false,
+            shouldTestClassNameOverrides: false,
+          );
+        },
+        testFailureMatcher: contains('UnconsumedProps were not forwarded'),
+      );
     });
   });
 }
@@ -243,12 +283,12 @@ abstract class DummyProps1 {}
 
 abstract class DummyProps2 {}
 
-PropsMeta createTestPropsMeta(List<String> keys) => PropsMeta(
-      keys: keys,
-      fields: keys.map((k) => PropDescriptor(k)).toList(),
-    );
+PropsMeta createTestPropsMeta(List<String> keys) =>
+    PropsMeta(keys: keys, fields: keys.map((k) => PropDescriptor(k)).toList());
 
-typedef HelperRenderFunction = dynamic Function(CommonHelperComponent component);
+typedef HelperRenderFunction = dynamic Function(
+  CommonHelperComponent component,
+);
 
 const UiFactory<UiProps> arbitraryUiFactory = domProps;
 
@@ -260,14 +300,15 @@ UiFactory<UiProps> registerHelperComponent({
 }) {
   final factory = registerComponent2(() {
     return CommonHelperComponent(
-        defaultPropsValue: defaultProps,
-        consumedPropsValue: consumedProps,
-        propsMetaValue: propsMeta,
-        renderValue: render,
-      );
+      defaultPropsValue: defaultProps,
+      consumedPropsValue: consumedProps,
+      propsMetaValue: propsMeta,
+      renderValue: render,
+    );
   });
 
-  return ([Map? backingMap]) => arbitraryUiFactory(backingMap)..componentFactory = factory;
+  return ([Map? backingMap]) =>
+      arbitraryUiFactory(backingMap)..componentFactory = factory;
 }
 
 class CommonHelperComponent extends UiComponent2<UiProps> {
@@ -281,10 +322,9 @@ class CommonHelperComponent extends UiComponent2<UiProps> {
     required Iterable<ConsumedProps>? consumedPropsValue,
     required PropsMetaCollection? propsMetaValue,
     required this.renderValue,
-  }) :
-    defaultPropsValue = defaultPropsValue ?? {},
-    propsMetaValue = propsMetaValue ?? const PropsMetaCollection({}),
-    consumedPropsValue = consumedPropsValue ?? propsMetaValue?.all ?? [];
+  }) : defaultPropsValue = defaultPropsValue ?? {},
+       propsMetaValue = propsMetaValue ?? const PropsMetaCollection({}),
+       consumedPropsValue = consumedPropsValue ?? propsMetaValue?.all ?? [];
 
   @override
   get defaultProps => defaultPropsValue; // ignore: over_react_pseudo_static_lifecycle
@@ -296,7 +336,7 @@ class CommonHelperComponent extends UiComponent2<UiProps> {
   get propsMeta => propsMetaValue;
 
   @override
-  render()  => renderValue(this);
+  render() => renderValue(this);
 
   // Implement typically-generated members
 

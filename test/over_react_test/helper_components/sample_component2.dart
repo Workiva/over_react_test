@@ -4,7 +4,9 @@ import 'package:over_react/over_react.dart';
 
 part 'sample_component2.over_react.g.dart';
 
-UiFactory<Sample2Props> Sample2 = castUiFactory(_$Sample2); // ignore: undefined_identifier
+UiFactory<Sample2Props> Sample2 = castUiFactory(
+  _$Sample2,
+); // ignore: undefined_identifier
 
 mixin Sample2Props on UiProps {
   bool? shouldNeverBeNull;
@@ -13,14 +15,14 @@ mixin Sample2Props on UiProps {
 class SampleComponent2 extends UiComponent2<Sample2Props> {
   @override
   get propTypes => {
-        keyForProp((p) => p.shouldNeverBeNull): (props, info) {
-          if (props.shouldNeverBeNull == null) {
-            return PropError.required(info.propName);
-          }
+    keyForProp((p) => p.shouldNeverBeNull): (props, info) {
+      if (props.shouldNeverBeNull == null) {
+        return PropError.required(info.propName);
+      }
 
-          return null;
-        },
-      };
+      return null;
+    },
+  };
 
   @override
   void componentDidMount() {

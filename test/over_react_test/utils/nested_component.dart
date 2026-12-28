@@ -16,7 +16,9 @@ import 'package:over_react/over_react.dart';
 
 part 'nested_component.over_react.g.dart';
 
-UiFactory<NestedProps> Nested = castUiFactory(_$Nested); // ignore: undefined_identifier
+UiFactory<NestedProps> Nested = castUiFactory(
+  _$Nested,
+); // ignore: undefined_identifier
 
 mixin NestedProps on UiProps {}
 
@@ -26,8 +28,7 @@ class NestedComponent extends UiComponent2<NestedProps> {
     return (Dom.div()..addTestId('outer'))(
       (Dom.div()
         ..modifyProps(addUnconsumedProps)
-        ..addTestId('inner')
-      )()
+        ..addTestId('inner'))(),
     );
   }
 }

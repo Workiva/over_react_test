@@ -26,20 +26,20 @@ import './console_log_utils.dart';
 
 /// Match a list of class names on a component
 class ClassNameMatcher extends Matcher {
-  ClassNameMatcher.expected(_expectedClasses, {this.allowExtraneous = true}) :
-    expectedClasses = getClassIterable(_expectedClasses).toSet(),
-    unexpectedClasses = {};
+  ClassNameMatcher.expected(_expectedClasses, {this.allowExtraneous = true})
+    : expectedClasses = getClassIterable(_expectedClasses).toSet(),
+      unexpectedClasses = {};
 
-
-  ClassNameMatcher.unexpected(_unexpectedClasses) :
-    unexpectedClasses = getClassIterable(_unexpectedClasses).toSet(),
-    allowExtraneous = true,
-    expectedClasses = {};
+  ClassNameMatcher.unexpected(_unexpectedClasses)
+    : unexpectedClasses = getClassIterable(_unexpectedClasses).toSet(),
+      allowExtraneous = true,
+      expectedClasses = {};
 
   // Class names that are expected
   final Set expectedClasses;
   // Class names that we do not want
   final Set unexpectedClasses;
+
   /// Whether or not to allow extraneous classes (classes not specified in expectedClasses).
   final bool allowExtraneous;
 
@@ -50,7 +50,11 @@ class ClassNameMatcher extends Matcher {
     } else if (classNames is String) {
       classes = splitSpaceDelimitedString(classNames);
     } else {
-      throw ArgumentError.value(classNames, 'Must be a list of classNames or a className string', 'classNames');
+      throw ArgumentError.value(
+        classNames,
+        'Must be a list of classNames or a className string',
+        'classNames',
+      );
     }
 
     return classes;
@@ -77,13 +81,13 @@ class ClassNameMatcher extends Matcher {
     // Calculate extraneous classes with Lists instead of Sets, to catch duplicates in actualClasses.
     List expectedClassList = expectedClasses.toList();
     List extraneousClasses = actualClasses
-                             .where((className) => !expectedClassList.remove(className))
-                             .toList();
+        .where((className) => !expectedClassList.remove(className))
+        .toList();
 
     matchState.addAll({
       'missingClasses': missingClasses,
       'unwantedClasses': unwantedClasses,
-      'extraneousClasses': extraneousClasses
+      'extraneousClasses': extraneousClasses,
     });
 
     if (allowExtraneous) {
@@ -112,7 +116,12 @@ class ClassNameMatcher extends Matcher {
   }
 
   @override
-  Description describeMismatch(item, Description mismatchDescription, Map matchState, bool verbose) {
+  Description describeMismatch(
+    item,
+    Description mismatchDescription,
+    Map matchState,
+    bool verbose,
+  ) {
     Set missingClasses = matchState['missingClasses'];
     Set unwantedClasses = matchState['unwantedClasses'];
     List extraneousClasses = matchState['extraneousClasses'];
@@ -145,23 +154,31 @@ class IsNode extends CustomMatcher {
 }
 
 class _ElementClassNameMatcher extends CustomMatcher {
-  _ElementClassNameMatcher(matcher) : super('Element that', 'className', matcher);
+  _ElementClassNameMatcher(matcher)
+    : super('Element that', 'className', matcher);
   @override
   featureValueOf(covariant Element actual) => actual.className;
 }
+
 class _ElementAttributeMatcher extends CustomMatcher {
-  _ElementAttributeMatcher(String attributeName, matcher) :
-        _attributeName = attributeName,
-        super('Element with "$attributeName" attribute that equals', 'attributes', matcher);
+  _ElementAttributeMatcher(String attributeName, matcher)
+    : _attributeName = attributeName,
+      super(
+        'Element with "$attributeName" attribute that equals',
+        'attributes',
+        matcher,
+      );
 
   String _attributeName;
 
   @override
-  featureValueOf(covariant Element element) => element.getAttribute(_attributeName);
+  featureValueOf(covariant Element element) =>
+      element.getAttribute(_attributeName);
 }
 
 class _HasToStringValue extends CustomMatcher {
-  _HasToStringValue(matcher) : super('Object with toString() value', 'toString()', matcher);
+  _HasToStringValue(matcher)
+    : super('Object with toString() value', 'toString()', matcher);
 
   @override
   featureValueOf(Object? item) => item.toString();
@@ -169,21 +186,22 @@ class _HasToStringValue extends CustomMatcher {
 
 class _HasPropMatcher extends CustomMatcher {
   _HasPropMatcher(propKey, propValue)
-      : _propKey = propKey,
-        super('React instance with props that', 'props/attributes map', containsPair(propKey, propValue));
+    : _propKey = propKey,
+      super(
+        'React instance with props that',
+        'props/attributes map',
+        containsPair(propKey, propValue),
+      );
 
   final dynamic _propKey;
 
   static bool _useDomAttributes(item) => react_test_utils.isDOMComponent(item);
 
-  static bool _isValidDomPropKey(propKey) => (
-      DomPropsMixin.meta.keys.contains(propKey) ||
+  static bool _isValidDomPropKey(propKey) =>
+      (DomPropsMixin.meta.keys.contains(propKey) ||
       SvgPropsMixin.meta.keys.contains(propKey) ||
-      (propKey is String && (
-          propKey.startsWith('data-') ||
-          propKey.startsWith('aria-'))
-      )
-  );
+      (propKey is String &&
+          (propKey.startsWith('data-') || propKey.startsWith('aria-'))));
 
   @override
   Map featureValueOf(item) {
@@ -210,7 +228,12 @@ class _HasPropMatcher extends CustomMatcher {
   }
 
   @override
-  Description describeMismatch(item, Description mismatchDescription, Map matchState, bool verbose) {
+  Description describeMismatch(
+    item,
+    Description mismatchDescription,
+    Map matchState,
+    bool verbose,
+  ) {
     /// Short-circuit null items to avoid errors in `containsPair`.
     if (item == null) return mismatchDescription;
 
@@ -218,18 +241,32 @@ class _HasPropMatcher extends CustomMatcher {
       return mismatchDescription..add(matchState['unsupported']);
     }
 
-    return super.describeMismatch(item, mismatchDescription, matchState, verbose);
+    return super.describeMismatch(
+      item,
+      mismatchDescription,
+      matchState,
+      verbose,
+    );
   }
 }
 
 /// Returns a matcher that matches an element that has [classes].
-Matcher hasClasses(classes) => _ElementClassNameMatcher(ClassNameMatcher.expected(classes));
+Matcher hasClasses(classes) =>
+    _ElementClassNameMatcher(ClassNameMatcher.expected(classes));
+
 /// Returns a matcher that matches an element that has [classes], with no additional or duplicated classes.
-Matcher hasExactClasses(classes) => _ElementClassNameMatcher(ClassNameMatcher.expected(classes, allowExtraneous: false));
+Matcher hasExactClasses(classes) => _ElementClassNameMatcher(
+  ClassNameMatcher.expected(classes, allowExtraneous: false),
+);
+
 /// Returns a matcher that matches an element that does not have [classes].
-Matcher excludesClasses(classes) => _ElementClassNameMatcher(ClassNameMatcher.unexpected(classes));
+Matcher excludesClasses(classes) =>
+    _ElementClassNameMatcher(ClassNameMatcher.unexpected(classes));
+
 /// Returns a matcher that matches an element that has [attributeName] set to [value].
-Matcher hasAttr(String attributeName, value) => _ElementAttributeMatcher(attributeName, wrapMatcher(value));
+Matcher hasAttr(String attributeName, value) =>
+    _ElementAttributeMatcher(attributeName, wrapMatcher(value));
+
 /// Returns a matcher that matches an element with the nodeName of [nodeName].
 Matcher hasNodeName(String nodeName) => IsNode(equalsIgnoringCase(nodeName));
 
@@ -241,7 +278,8 @@ Matcher hasNodeName(String nodeName) => IsNode(equalsIgnoringCase(nodeName));
 /// This matcher will always fail when unsupported prop keys are tested against a DOM `ReactComponent`.
 ///
 /// TODO: add support for prop keys that aren't the same as their attribute keys
-Matcher hasProp(dynamic propKey, dynamic propValue) => _HasPropMatcher(propKey, propValue);
+Matcher hasProp(dynamic propKey, dynamic propValue) =>
+    _HasPropMatcher(propKey, propValue);
 
 /// Returns a matcher that matches an object whose `toString` value matches [value].
 Matcher hasToStringValue(value) => _HasToStringValue(value);
@@ -251,8 +289,7 @@ class _IsFocused extends Matcher {
 
   @override
   Description describe(Description description) {
-    return description
-      ..add('is focused');
+    return description..add('is focused');
   }
 
   @override
@@ -263,16 +300,22 @@ class _IsFocused extends Matcher {
   }
 
   @override
-  Description describeMismatch(item, Description mismatchDescription, Map matchState, bool verbose) {
+  Description describeMismatch(
+    item,
+    Description mismatchDescription,
+    Map matchState,
+    bool verbose,
+  ) {
     if (item is! Element) {
-      return mismatchDescription
-        ..add('is not a valid Element.');
+      return mismatchDescription..add('is not a valid Element.');
     }
 
     if (!document.documentElement!.contains(item)) {
       return mismatchDescription
         ..add('is not attached to the document, and thus cannot be focused.')
-        ..add(' If testing with React, you can use `renderAttachedToDocument`.');
+        ..add(
+          ' If testing with React, you can use `renderAttachedToDocument`.',
+        );
     }
 
     mismatchDescription.add('is not focused; ');
@@ -301,10 +344,13 @@ const Matcher isFocused = _IsFocused();
 /// __Note__: The [message] is matched rather than the [Error] instance due to Dart's wrapping of all `throw`
 ///  as a [DomException]
 Matcher throwsPropError(String propName, [String message = '']) {
-  return throwsA(anyOf(
-      hasToStringValue('V8 Exception'), /* workaround for https://github.com/dart-lang/sdk/issues/26093 */
-      hasToStringValue(contains('PropError: Prop $propName. $message'.trim()))
-  ));
+  return throwsA(
+    anyOf(
+      hasToStringValue('V8 Exception'),
+      /* workaround for https://github.com/dart-lang/sdk/issues/26093 */
+      hasToStringValue(contains('PropError: Prop $propName. $message'.trim())),
+    ),
+  );
 }
 
 /// A matcher to verify that a [PropError.required] is thrown with the provided [propName] and optional [message].
@@ -315,10 +361,17 @@ Matcher throwsPropError(String propName, [String message = '']) {
 /// __Note__: The [message] is matched rather than the [Error] instance due to Dart's wrapping of all `throw`
 ///  as a [DomException]
 Matcher throwsPropError_Required(String propName, [String? message = '']) {
-  return throwsA(anyOf(
-      hasToStringValue('V8 Exception'), /* workaround for https://github.com/dart-lang/sdk/issues/26093 */
-      hasToStringValue(contains('RequiredPropError: Prop $propName is required. $message'.trim()))
-  ));
+  return throwsA(
+    anyOf(
+      hasToStringValue('V8 Exception'),
+      /* workaround for https://github.com/dart-lang/sdk/issues/26093 */
+      hasToStringValue(
+        contains(
+          'RequiredPropError: Prop $propName is required. $message'.trim(),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A matcher to verify that a [PropError.value] is thrown with the provided [invalidValue], [propName],
@@ -329,13 +382,24 @@ Matcher throwsPropError_Required(String propName, [String? message = '']) {
 ///
 /// __Note__: The [message] is matched rather than the [Error] instance due to Dart's wrapping of all `throw`
 ///  as a [DomException]
-Matcher throwsPropError_Value(dynamic invalidValue, String propName, [String message = '']) {
-  return throwsA(anyOf(
-      hasToStringValue('V8 Exception'), /* workaround for https://github.com/dart-lang/sdk/issues/26093 */
-      hasToStringValue(contains('InvalidPropValueError: Prop $propName set to $invalidValue. '
-          '$message'.trim()
-      ))
-  ));
+Matcher throwsPropError_Value(
+  dynamic invalidValue,
+  String propName, [
+  String message = '',
+]) {
+  return throwsA(
+    anyOf(
+      hasToStringValue('V8 Exception'),
+      /* workaround for https://github.com/dart-lang/sdk/issues/26093 */
+      hasToStringValue(
+        contains(
+          'InvalidPropValueError: Prop $propName set to $invalidValue. '
+                  '$message'
+              .trim(),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A matcher to verify that a [PropError.combination] is thrown with the provided [propName], [prop2Name],
@@ -346,13 +410,24 @@ Matcher throwsPropError_Value(dynamic invalidValue, String propName, [String mes
 ///
 /// __Note__: The [message] is matched rather than the [Error] instance due to Dart's wrapping of all `throw`
 ///  as a [DomException]
-Matcher throwsPropError_Combination(String propName, String prop2Name, [String message = '']) {
-  return throwsA(anyOf(
-      hasToStringValue('V8 Exception'), /* workaround for https://github.com/dart-lang/sdk/issues/26093 */
-      hasToStringValue(contains('InvalidPropCombinationError: Prop $propName and prop $prop2Name are set to '
-          'incompatible values. $message'.trim()
-      ))
-  ));
+Matcher throwsPropError_Combination(
+  String propName,
+  String prop2Name, [
+  String message = '',
+]) {
+  return throwsA(
+    anyOf(
+      hasToStringValue('V8 Exception'),
+      /* workaround for https://github.com/dart-lang/sdk/issues/26093 */
+      hasToStringValue(
+        contains(
+          'InvalidPropCombinationError: Prop $propName and prop $prop2Name are set to '
+                  'incompatible values. $message'
+              .trim(),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A log matcher that captures logs and uses an expected matcher or `String` to compare
@@ -362,12 +437,24 @@ Matcher throwsPropError_Combination(String propName, String prop2Name, [String m
 /// and pass it to [recordConsoleLogs] to run the function and record the resulting
 /// logs that are emitted during the function runtime.
 class _LoggingFunctionMatcher extends CustomMatcher {
-  _LoggingFunctionMatcher(dynamic matcher, {this.config, String? description, String? name, bool onlyIfAssertsAreEnabled = false})
-      : super(description ?? 'emits the logs', name ?? 'logs', _wrapMatcherForSingleLog(matcher, onlyIfAssertsAreEnabled));
+  _LoggingFunctionMatcher(
+    dynamic matcher, {
+    this.config,
+    String? description,
+    String? name,
+    bool onlyIfAssertsAreEnabled = false,
+  }) : super(
+         description ?? 'emits the logs',
+         name ?? 'logs',
+         _wrapMatcherForSingleLog(matcher, onlyIfAssertsAreEnabled),
+       );
 
   final ConsoleConfiguration? config;
 
-  static dynamic _wrapMatcherForSingleLog(dynamic expected, [bool onlyIfAssertsAreEnabled = false]) {
+  static dynamic _wrapMatcherForSingleLog(
+    dynamic expected, [
+    bool onlyIfAssertsAreEnabled = false,
+  ]) {
     if (onlyIfAssertsAreEnabled && !assertsEnabled()) return anything;
     if (expected is Matcher || expected is List) return expected;
     return contains(expected);
@@ -396,8 +483,15 @@ class _LoggingFunctionMatcher extends CustomMatcher {
 /// caught error.
 ///
 /// Related: [logsToConsole], [hasNoLogs]
-Matcher hasLog(dynamic expected, {ConsoleConfiguration? consoleConfig, bool onlyIfAssertsAreEnabled = false}) =>
-    _LoggingFunctionMatcher(anyElement(contains(expected)), config: consoleConfig, onlyIfAssertsAreEnabled: onlyIfAssertsAreEnabled);
+Matcher hasLog(
+  dynamic expected, {
+  ConsoleConfiguration? consoleConfig,
+  bool onlyIfAssertsAreEnabled = false,
+}) => _LoggingFunctionMatcher(
+  anyElement(contains(expected)),
+  config: consoleConfig,
+  onlyIfAssertsAreEnabled: onlyIfAssertsAreEnabled,
+);
 
 /// A Matcher used to compare a list of logs against a provided matcher.
 ///
@@ -436,8 +530,15 @@ Matcher hasLog(dynamic expected, {ConsoleConfiguration? consoleConfig, bool only
 /// ```
 ///
 /// Related: [hasLog], [hasNoLogs]
-Matcher logsToConsole(dynamic expected, {ConsoleConfiguration? consoleConfig, bool onlyIfAssertsAreEnabled = false}) =>
-    _LoggingFunctionMatcher(expected, config: consoleConfig, onlyIfAssertsAreEnabled: onlyIfAssertsAreEnabled);
+Matcher logsToConsole(
+  dynamic expected, {
+  ConsoleConfiguration? consoleConfig,
+  bool onlyIfAssertsAreEnabled = false,
+}) => _LoggingFunctionMatcher(
+  expected,
+  config: consoleConfig,
+  onlyIfAssertsAreEnabled: onlyIfAssertsAreEnabled,
+);
 
 /// A matcher to verify that a callback function does not emit any logs.
 ///
@@ -460,10 +561,12 @@ const _propTypeErrorPrefix = 'Failed prop type';
 /// Related: [_LoggingFunctionMatcher]
 class _PropTypeLogMatcher extends _LoggingFunctionMatcher {
   _PropTypeLogMatcher(expected)
-      : super(assertsEnabled() ? expected : anything,
-      description: 'emits the propType warning',
-      name: 'propType warning',
-      onlyIfAssertsAreEnabled: true);
+    : super(
+        assertsEnabled() ? expected : anything,
+        description: 'emits the propType warning',
+        name: 'propType warning',
+        onlyIfAssertsAreEnabled: true,
+      );
 
   final _filter = contains(_propTypeErrorPrefix);
 
@@ -473,7 +576,9 @@ class _PropTypeLogMatcher extends _LoggingFunctionMatcher {
       throw ArgumentError('The actual value must be a callback or a List.');
     }
 
-    var logs = actual is List ? actual : recordConsoleLogs(actual, configuration: errorConfig);
+    var logs = actual is List
+        ? actual
+        : recordConsoleLogs(actual, configuration: errorConfig);
     return logs.where((log) => _filter.matches(log, {})).toList();
   }
 }
@@ -549,8 +654,13 @@ _PropTypeLogMatcher logsPropError(String propName, [String message = '']) {
 ///
 /// __NOTE: Will only produce failures when tests are run using the `dartdevc` compiler__
 /// since the `react` package "tree shakes" `propTypes` from dart2js compiled output.
-_PropTypeLogMatcher logsPropRequiredError(String propName, [String message = '']) {
-  return logsPropTypeWarning('RequiredPropError: Prop $propName is required. $message'.trim());
+_PropTypeLogMatcher logsPropRequiredError(
+  String propName, [
+  String message = '',
+]) {
+  return logsPropTypeWarning(
+    'RequiredPropError: Prop $propName is required. $message'.trim(),
+  );
 }
 
 /// A matcher to verify that a [PropError.value] is thrown with the provided [invalidValue], [propName],
@@ -566,9 +676,16 @@ _PropTypeLogMatcher logsPropRequiredError(String propName, [String message = '']
 ///
 /// __NOTE: Will only produce failures when tests are run using the `dartdevc` compiler__
 /// since the `react` package "tree shakes" `propTypes` from dart2js compiled output.
-_PropTypeLogMatcher logsPropValueError(dynamic invalidValue, String propName, [String message = '']) {
-  return logsPropTypeWarning('InvalidPropValueError: Prop $propName set to $invalidValue. '
-      '$message'.trim());
+_PropTypeLogMatcher logsPropValueError(
+  dynamic invalidValue,
+  String propName, [
+  String message = '',
+]) {
+  return logsPropTypeWarning(
+    'InvalidPropValueError: Prop $propName set to $invalidValue. '
+            '$message'
+        .trim(),
+  );
 }
 
 /// A matcher to verify that a [PropError.combination] is thrown with the provided [propName], [prop2Name],
@@ -584,7 +701,14 @@ _PropTypeLogMatcher logsPropValueError(dynamic invalidValue, String propName, [S
 ///
 /// __NOTE: Will only produce failures when tests are run using the `dartdevc` compiler__
 /// since the `react` package "tree shakes" `propTypes` from dart2js compiled output.
-_PropTypeLogMatcher logsPropCombinationError(String propName, String prop2Name, [String message = '']) {
-  return logsPropTypeWarning('InvalidPropCombinationError: Prop $propName and prop $prop2Name are set to '
-      'incompatible values. $message'.trim());
+_PropTypeLogMatcher logsPropCombinationError(
+  String propName,
+  String prop2Name, [
+  String message = '',
+]) {
+  return logsPropTypeWarning(
+    'InvalidPropCombinationError: Prop $propName and prop $prop2Name are set to '
+            'incompatible values. $message'
+        .trim(),
+  );
 }
