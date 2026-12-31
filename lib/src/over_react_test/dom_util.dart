@@ -22,7 +22,10 @@ const Duration _defaultTriggerTimeout = Duration(seconds: 3);
 /// is complete. Returns a [Future] that completes after the event has been dispatched.
 ///
 /// Used for testing components that rely on a `transitionend` event.
-Future triggerTransitionEnd(Element element, {Duration timeout = _defaultTriggerTimeout}) {
+Future triggerTransitionEnd(
+  Element element, {
+  Duration timeout = _defaultTriggerTimeout,
+}) {
   var eventFiredFuture = element.onTransitionEnd.first;
 
   // Use JS interop to construct a native TransitionEvent since Dart doesn't allow instantiating them directly.
@@ -34,10 +37,14 @@ Future triggerTransitionEnd(Element element, {Duration timeout = _defaultTrigger
   JsObject jsEvent;
   try {
     // Dartium requires it actually to be a `TransitionEvent`, not `Event`.
-    jsEvent = JsObject.fromBrowserObject(jsDocument.callMethod('createEvent', ['TransitionEvent']));
+    jsEvent = JsObject.fromBrowserObject(
+      jsDocument.callMethod('createEvent', ['TransitionEvent']),
+    );
   } catch (_) {
     // Firefox only supports `TransitionEvent` constructor, but `Event` is fine since checked mode is disabled.
-    jsEvent = JsObject.fromBrowserObject(jsDocument.callMethod('createEvent', ['Event']));
+    jsEvent = JsObject.fromBrowserObject(
+      jsDocument.callMethod('createEvent', ['Event']),
+    );
   }
 
   var eventName = Element.transitionEndEvent.getEventType(element);
@@ -46,8 +53,10 @@ Future triggerTransitionEnd(Element element, {Duration timeout = _defaultTrigger
 
   jsElement.callMethod('dispatchEvent', [jsEvent]);
 
-  return eventFiredFuture.timeout(timeout,
-      onTimeout: () => Future.error('Failed to trigger transitionend'));
+  return eventFiredFuture.timeout(
+    timeout,
+    onTimeout: () => Future.error('Failed to trigger transitionend'),
+  );
 }
 
 /// Dispatches a `click` event to the specified [target].
@@ -62,7 +71,11 @@ void triggerDocumentClick(Element target) {
 /// Verifies that the [target] element is not a detached node.
 void triggerDocumentMouseEvent(Element target, String event) {
   if (!document.documentElement!.contains(target)) {
-    throw ArgumentError.value(target, 'target', 'Target should be attached to the document.');
+    throw ArgumentError.value(
+      target,
+      'target',
+      'Target should be attached to the document.',
+    );
   }
 
   target.dispatchEvent(MouseEvent(event));
@@ -75,16 +88,26 @@ void triggerDocumentMouseEvent(Element target, String event) {
 /// This is necessary because IE 11 `focus` events are async.
 ///
 /// See: <https://connect.microsoft.com/IE/feedback/details/2238257/ie11-focus-change-delayed-when-using-the-focus-method>.
-Future triggerFocus(Element target, {Duration timeout = _defaultTriggerTimeout}) {
+Future triggerFocus(
+  Element target, {
+  Duration timeout = _defaultTriggerTimeout,
+}) {
   if (!document.documentElement!.contains(target)) {
-    throw ArgumentError.value(target, 'target', 'Target should be attached to the document.');
+    throw ArgumentError.value(
+      target,
+      'target',
+      'Target should be attached to the document.',
+    );
   }
 
-  var completer = Completer()
-    ..complete(target.onFocus.first);
+  var completer = Completer()..complete(target.onFocus.first);
 
   target.focus();
 
-  return completer.future.timeout(timeout,
-      onTimeout: () => Future.error('Failed to focus; try ensuring that your browser window is at the foreground'));
+  return completer.future.timeout(
+    timeout,
+    onTimeout: () => Future.error(
+      'Failed to focus; try ensuring that your browser window is at the foreground',
+    ),
+  );
 }

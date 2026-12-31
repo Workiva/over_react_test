@@ -20,27 +20,32 @@ import 'package:over_react_test/over_react_test.dart';
 
 /// Main entry point for DomUtil testing
 main() {
-  test('triggerTransitionEnd correctly dispatches a transitionend event', () async {
-    var flag = false;
+  test(
+    'triggerTransitionEnd correctly dispatches a transitionend event',
+    () async {
+      var flag = false;
 
-    document.body!.onTransitionEnd.listen((Event event) {
-      flag = true;
-    });
+      document.body!.onTransitionEnd.listen((Event event) {
+        flag = true;
+      });
 
-    await triggerTransitionEnd(document.body!);
+      await triggerTransitionEnd(document.body!);
 
-    expect(flag, isTrue);
-  });
+      expect(flag, isTrue);
+    },
+  );
 
   group('triggerDocumentClick correctly dispatches a click event', () {
     var flag;
 
-    setUp((){
+    setUp(() {
       flag = false;
     });
 
     test('when the target is attached to the document', () {
-      var renderedInstance = renderAttachedToDocument((Dom.div()..onClick = ((_) => flag = true))());
+      var renderedInstance = renderAttachedToDocument(
+        (Dom.div()..onClick = ((_) => flag = true))(),
+      );
 
       triggerDocumentClick(findDomNode(renderedInstance)!);
 
@@ -48,9 +53,14 @@ main() {
     });
 
     test('and throws when the target is not attached to the document', () {
-      var renderedInstance = render((Dom.div()..onClick = ((_) => flag = true))());
+      var renderedInstance = render(
+        (Dom.div()..onClick = ((_) => flag = true))(),
+      );
 
-      expect(() => triggerDocumentClick(findDomNode(renderedInstance)!), throwsArgumentError);
+      expect(
+        () => triggerDocumentClick(findDomNode(renderedInstance)!),
+        throwsArgumentError,
+      );
       expect(flag, isFalse);
     });
   });
@@ -58,12 +68,14 @@ main() {
   group('triggerDocumentMouseEvent correctly dispatches an event', () {
     var flag;
 
-    setUp((){
+    setUp(() {
       flag = false;
     });
 
     test('when the target is attached to the document', () {
-      var renderedInstance = renderAttachedToDocument((Dom.div()..onMouseDown = ((_) => flag = true))());
+      var renderedInstance = renderAttachedToDocument(
+        (Dom.div()..onMouseDown = ((_) => flag = true))(),
+      );
 
       triggerDocumentMouseEvent(findDomNode(renderedInstance)!, 'mousedown');
 
@@ -71,9 +83,17 @@ main() {
     });
 
     test('and throws when the target is not attached to the document', () {
-      var renderedInstance = render((Dom.div()..onMouseDown = ((_) => flag = true))());
+      var renderedInstance = render(
+        (Dom.div()..onMouseDown = ((_) => flag = true))(),
+      );
 
-      expect(() => triggerDocumentMouseEvent(findDomNode(renderedInstance)!, 'mousedown'), throwsArgumentError);
+      expect(
+        () => triggerDocumentMouseEvent(
+          findDomNode(renderedInstance)!,
+          'mousedown',
+        ),
+        throwsArgumentError,
+      );
       expect(flag, isFalse);
     });
   });
@@ -81,15 +101,16 @@ main() {
   group('triggerFocus correctly dispatches a focus event', () {
     var flag;
 
-    setUp((){
+    setUp(() {
       flag = false;
     });
 
     test('when the target is attached to the document', () async {
-      var renderedInstance = renderAttachedToDocument((Dom.div()
-        ..onFocus = ((_) => flag = true)
-        ..tabIndex = '1'
-      )());
+      var renderedInstance = renderAttachedToDocument(
+        (Dom.div()
+          ..onFocus = ((_) => flag = true)
+          ..tabIndex = '1')(),
+      );
 
       await triggerFocus(findDomNode(renderedInstance)!);
 
@@ -97,9 +118,14 @@ main() {
     });
 
     test('and throws when the target is not attached to the document', () {
-      var renderedInstance = render((Dom.div()..onFocus = ((_) => flag = true))());
+      var renderedInstance = render(
+        (Dom.div()..onFocus = ((_) => flag = true))(),
+      );
 
-      expect(() => triggerFocus(findDomNode(renderedInstance)!), throwsArgumentError);
+      expect(
+        () => triggerFocus(findDomNode(renderedInstance)!),
+        throwsArgumentError,
+      );
       expect(flag, isFalse);
     });
   });

@@ -16,8 +16,9 @@ import 'package:over_react/over_react.dart';
 
 part 'test_common_component_required_props_commponent2.over_react.g.dart';
 
-UiFactory<TestCommonRequired2Props> TestCommonRequired2 =
-    castUiFactory(_$TestCommonRequired2); // ignore: undefined_identifier
+UiFactory<TestCommonRequired2Props> TestCommonRequired2 = castUiFactory(
+  _$TestCommonRequired2,
+); // ignore: undefined_identifier
 
 mixin TestCommonRequired2Props on UiProps {
   @nullableRequiredProp
@@ -32,12 +33,10 @@ mixin TestCommonRequired2Props on UiProps {
   late bool lateProp;
 }
 
-class TestCommonRequired2Component extends
-    UiComponent2<TestCommonRequired2Props> {
+class TestCommonRequired2Component
+    extends UiComponent2<TestCommonRequired2Props> {
   @override
-  get consumedProps =>  [
-    propsMeta.forMixin(TestCommonRequired2Props),
-  ];
+  get consumedProps => [propsMeta.forMixin(TestCommonRequired2Props)];
 
   @override
   Map get defaultProps => (newProps()..defaultFoo = true);
@@ -46,9 +45,6 @@ class TestCommonRequired2Component extends
   render() {
     return (Dom.div()
       ..modifyProps(addUnconsumedDomProps)
-      ..className = forwardingClassNameBuilder().toClassName()
-    )(props.children);
+      ..className = forwardingClassNameBuilder().toClassName())(props.children);
   }
 }
-
-

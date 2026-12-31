@@ -40,7 +40,11 @@ main() {
 
         test('with the given container', () {
           var mountNode = DivElement();
-          final jacket = mount(Sample()(), attachedToDocument: true, mountNode: mountNode);
+          final jacket = mount(
+            Sample()(),
+            attachedToDocument: true,
+            mountNode: mountNode,
+          );
 
           expect(document.body!.children[0], mountNode);
           expect(jacket.isMounted, isTrue);
@@ -64,10 +68,11 @@ main() {
 
         test('with the given container', () {
           var mountNode = DivElement();
-          final jacket = mount(Sample()(),
-              attachedToDocument: true,
-              mountNode: mountNode,
-              autoTearDown: false
+          final jacket = mount(
+            Sample()(),
+            attachedToDocument: true,
+            mountNode: mountNode,
+            autoTearDown: false,
           );
 
           expect(document.body!.children[0], mountNode);
@@ -77,8 +82,11 @@ main() {
         });
 
         test('without the given container', () {
-          final jacket =
-              mount(Sample()(), attachedToDocument: true, autoTearDown: false);
+          final jacket = mount(
+            Sample()(),
+            attachedToDocument: true,
+            autoTearDown: false,
+          );
 
           expect(jacket.isMounted, isTrue);
           expect(document.body!.children[0].children[0], jacket.getNode());
@@ -118,7 +126,11 @@ main() {
 
         test('with the given container', () {
           var mountNode = DivElement();
-          final jacket = mount(Sample()(), mountNode: mountNode, autoTearDown: false);
+          final jacket = mount(
+            Sample()(),
+            mountNode: mountNode,
+            autoTearDown: false,
+          );
 
           expect(document.body!.children.isEmpty, isTrue);
           expect(jacket.isMounted, isTrue);
@@ -162,9 +174,10 @@ main() {
 
     setUp(() {
       var mountNode = DivElement();
-      jacket = mount<SampleComponent>((Sample()..addTestId('sample'))(),
-          mountNode: mountNode,
-          attachedToDocument: true
+      jacket = mount<SampleComponent>(
+        (Sample()..addTestId('sample'))(),
+        mountNode: mountNode,
+        attachedToDocument: true,
       );
 
       expect(Sample(jacket.getProps()).foo, isFalse);
@@ -210,9 +223,10 @@ main() {
 
     setUp(() {
       mountNode = DivElement();
-      jacket = mount(Dom.span()(),
+      jacket = mount(
+        Dom.span()(),
         mountNode: mountNode,
-        attachedToDocument: true
+        attachedToDocument: true,
       );
 
       expect(mountNode.children.single, isA<SpanElement>());
@@ -259,9 +273,10 @@ main() {
 
     setUp(() {
       mountNode = DivElement();
-      jacket = mount(testFunctionComponent({'id': 'foo'}),
+      jacket = mount(
+        testFunctionComponent({'id': 'foo'}),
         mountNode: mountNode,
-        attachedToDocument: true
+        attachedToDocument: true,
       );
 
       expect(mountNode.children.single.id, 'foo');
@@ -303,7 +318,9 @@ main() {
   });
 }
 
-UiFactory<SampleProps> Sample = castUiFactory(_$Sample); // ignore: undefined_identifier
+UiFactory<SampleProps> Sample = castUiFactory(
+  _$Sample,
+); // ignore: undefined_identifier
 
 mixin SampleProps on UiProps {
   bool? foo;
@@ -315,10 +332,10 @@ mixin SampleState on UiState {
 
 class SampleComponent extends UiStatefulComponent2<SampleProps, SampleState> {
   @override
-   get defaultProps => (newProps()..foo = false);
+  get defaultProps => (newProps()..foo = false);
 
   @override
-   get initialState => (newState()..bar = false);
+  get initialState => (newState()..bar = false);
 
   @override
   render() {

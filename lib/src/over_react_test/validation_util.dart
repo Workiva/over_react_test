@@ -116,8 +116,10 @@ void stopRecordingValidationWarnings() {
 ///
 /// > Related: [verifyValidationWarning], [startRecordingValidationWarnings], [stopRecordingValidationWarnings]
 void rejectValidationWarning(dynamic warningMatcher) {
-  expect(_validationWarnings, everyElement(isNot(warningMatcher)),
-      reason: 'Expected no recorded warnings to match: $warningMatcher'
+  expect(
+    _validationWarnings,
+    everyElement(isNot(warningMatcher)),
+    reason: 'Expected no recorded warnings to match: $warningMatcher',
   );
 }
 
@@ -151,8 +153,10 @@ void rejectValidationWarning(dynamic warningMatcher) {
 ///
 /// > Related: [rejectValidationWarning], [startRecordingValidationWarnings], [stopRecordingValidationWarnings]
 void verifyValidationWarning(dynamic warningMatcher) {
-  expect(_validationWarnings, anyElement(warningMatcher),
-      reason: 'Expected some recorded warning to match: $warningMatcher'
+  expect(
+    _validationWarnings,
+    anyElement(warningMatcher),
+    reason: 'Expected some recorded warning to match: $warningMatcher',
   );
 }
 

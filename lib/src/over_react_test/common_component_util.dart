@@ -78,7 +78,8 @@ import 'dart_util.dart';
 /// for certain props by specifying their keys in [skippedPropKeys] (or [getSkippedPropKeys] for new boilerplate)
 /// _(which gets flattened into a 1D array of strings)_.
 @isTestGroup
-void commonComponentTests(BuilderOnlyUiFactory factory, {
+void commonComponentTests(
+  BuilderOnlyUiFactory factory, {
   bool shouldTestPropForwarding = true,
   List unconsumedPropKeys = const [],
   List skippedPropKeys = const [],
@@ -89,9 +90,11 @@ void commonComponentTests(BuilderOnlyUiFactory factory, {
   bool shouldTestClassNameOverrides = true,
   bool ignoreDomProps = true,
   bool shouldTestRequiredProps = true,
-  @Deprecated('This flag is not needed as the test will auto detect the version')
+  @Deprecated(
+    'This flag is not needed as the test will auto detect the version',
+  )
   bool? isComponent2,
-  dynamic childrenFactory()?
+  dynamic childrenFactory()?,
 }) {
   childrenFactory ??= _defaultChildrenFactory;
 
@@ -141,9 +144,16 @@ void expectCleanTestSurfaceAtEnd() {
 
   tearDownAll(() {
     Set<Element> nodesAfter = document.body!.children.toSet();
-    var nodesAdded = nodesAfter.difference(nodesBefore).map((element) => element.outerHtml).toList();
+    var nodesAdded = nodesAfter
+        .difference(nodesBefore)
+        .map((element) => element.outerHtml)
+        .toList();
 
-    expect(nodesAdded, isEmpty, reason: 'tests should leave the test surface clean.');
+    expect(
+      nodesAdded,
+      isEmpty,
+      reason: 'tests should leave the test surface clean.',
+    );
   });
 }
 
@@ -161,7 +171,9 @@ void expectCleanTestSurfaceAtEnd() {
 ///
 /// todo make this public again if there's a need to expose it, once the API has stabilized
 @isTest
-void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory(), {
+void _testPropForwarding(
+  BuilderOnlyUiFactory factory,
+  dynamic childrenFactory(), {
   required List unconsumedPropKeys,
   required List skippedPropKeys,
   required List Function(PropsMetaCollection)? getUnconsumedPropKeys,
@@ -178,9 +190,10 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
     if (meta == null) {
       if (getUnconsumedPropKeys != null || getSkippedPropKeys != null) {
         throw ArgumentError(
-            'This component does not correspond to a mixin-based syntax component,'
-                ' and thus cannot be used with the function syntax to specify '
-                'unconsumedPropKeys/skippedPropKeys');
+          'This component does not correspond to a mixin-based syntax component,'
+          ' and thus cannot be used with the function syntax to specify '
+          'unconsumedPropKeys/skippedPropKeys',
+        );
       }
 
       return;
@@ -203,13 +216,10 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
       'aria-true': true,
 
       'data-null': null,
-      'aria-null': null
+      'aria-null': null,
     };
 
-    const Map otherProps = {
-      'other-true': true,
-      'other-null': null
-    };
+    const Map otherProps = {'other-true': true, 'other-null': null};
 
     const String testId = 'testIdThatShouldBeForwarded';
 
@@ -222,7 +232,7 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
 
     // TODO: Account for alias components.
     final propsThatShouldNotGetForwarded = {
-      for (var key in meta.keys) key:  null,
+      for (var key in meta.keys) key: null,
       // Add defaults afterwards so that components don't blow up when they have unexpected null props.
       ...defaultProps,
       ...nonDefaultForwardingTestProps,
@@ -249,8 +259,7 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
       ..addProps(otherProps)
       ..addTestId(testId)
       ..key = key
-      ..ref = ref
-    )(childrenFactory());
+      ..ref = ref)(childrenFactory());
 
     shallowRenderer.render(instance);
     var result = shallowRenderer.getRenderOutput();
@@ -263,7 +272,10 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
       // If the forwarding target is a DOM element it should not have invalid DOM props forwarded to it.
       if (isDomElement(forwardingTarget)) {
         otherProps.forEach((key, value) {
-          expect(actualProps, isNot(containsPair(key, value)), reason: unindent('''
+          expect(
+            actualProps,
+            isNot(containsPair(key, value)),
+            reason: unindent('''
             The following mock key/value pair(s) added by this test were found on 
             a DOM component that props were forwarded to:
             
@@ -271,15 +283,21 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
                  
             This means that `addUnconsumedProps` is mistakenly being used 
             instead of `addUnconsumedDomProps` on a DOM component.
-          '''));
+          '''),
+          );
         });
       } else {
         otherProps.forEach((key, value) {
           expect(actualProps, containsPair(key, value));
         });
 
-        final missingUnconsumedPropKeys = unconsumedProps.keys.where((key) => !actualProps.containsKey(key));
-        expect(missingUnconsumedPropKeys, isEmpty, reason: unindent('''
+        final missingUnconsumedPropKeys = unconsumedProps.keys.where(
+          (key) => !actualProps.containsKey(key),
+        );
+        expect(
+          missingUnconsumedPropKeys,
+          isEmpty,
+          reason: unindent('''
           UnconsumedProps were not forwarded.
         
           These prop keys were not found within the props of the forwarding target: 
@@ -313,7 +331,8 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
           remove these lines from the list returned to `commonComponentTests.getUnconsumedPropKeys()`:
           
               ${missingUnconsumedPropKeys.map((key) => 'propsMeta.forMixin(/* name of the mixin containing $key */).keys').join(',\n    ')}
-        '''));
+        '''),
+        );
       }
 
       // Expect the target to have all forwarded props.
@@ -322,27 +341,43 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
       });
 
       // Check that the added testId is part of the final testId string.
-      expect(actualProps[defaultTestIdKey], contains(testId),
-          reason: '$defaultTestIdKey was not forwarded or was forwarded and then overridden.');
+      expect(
+        actualProps[defaultTestIdKey],
+        contains(testId),
+        reason:
+            '$defaultTestIdKey was not forwarded or was forwarded and then overridden.',
+      );
 
       var ambiguousProps = {};
 
-      Set propKeysThatShouldNotGetForwarded = propsThatShouldNotGetForwarded.keys.toSet();
+      Set propKeysThatShouldNotGetForwarded = propsThatShouldNotGetForwarded
+          .keys
+          .toSet();
       // Don't test any keys specified by skippedPropKeys.
       propKeysThatShouldNotGetForwarded.removeAll(skippedPropKeys);
 
-      Set<String> unexpectedKeys = actualProps.keys.toSet().intersection(propKeysThatShouldNotGetForwarded).cast<String>();
+      Set<String> unexpectedKeys = actualProps.keys
+          .toSet()
+          .intersection(propKeysThatShouldNotGetForwarded)
+          .cast<String>();
 
       /// Test for prop keys that both are forwarded and exist on the forwarding target's default props.
       if (isDartComponent(forwardingTarget)) {
-        final forwardingTargetType = (forwardingTarget as ReactElement).type as ReactClass;
+        final forwardingTargetType =
+            (forwardingTarget as ReactElement).type as ReactClass;
         late Map forwardingTargetDefaults;
-        switch (forwardingTargetType.dartComponentVersion) { // ignore: invalid_use_of_protected_member
-          case ReactDartComponentVersion.component: // ignore: invalid_use_of_protected_member
-            forwardingTargetDefaults = forwardingTargetType.dartDefaultProps!; // ignore: deprecated_member_use
+        // ignore: invalid_use_of_protected_member
+        switch (forwardingTargetType.dartComponentVersion) {
+          case ReactDartComponentVersion
+              .component: // ignore: invalid_use_of_protected_member
+            forwardingTargetDefaults = forwardingTargetType
+                .dartDefaultProps!; // ignore: deprecated_member_use
             break;
-          case ReactDartComponentVersion.component2: // ignore: invalid_use_of_protected_member
-            forwardingTargetDefaults = JsBackedMap.backedBy(forwardingTargetType.defaultProps!);
+          case ReactDartComponentVersion
+              .component2: // ignore: invalid_use_of_protected_member
+            forwardingTargetDefaults = JsBackedMap.backedBy(
+              forwardingTargetType.defaultProps!,
+            );
             break;
         }
 
@@ -354,13 +389,18 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
 
         for (final propKey in commonForwardedAndDefaults) {
           var defaultTargetValue = forwardingTargetDefaults[propKey];
-          var potentiallyForwardedValue = propsThatShouldNotGetForwarded[propKey];
+          var potentiallyForwardedValue =
+              propsThatShouldNotGetForwarded[propKey];
 
           if (defaultTargetValue != potentiallyForwardedValue) {
             /// If the potentially forwarded value and the default are different,
             /// we can tell whether it was forwarded.
-            expect(actualProps, isNot(containsPair(propKey, potentiallyForwardedValue)),
-                reason: 'The `$propKey` prop was forwarded when it should not have been');
+            expect(
+              actualProps,
+              isNot(containsPair(propKey, potentiallyForwardedValue)),
+              reason:
+                  'The `$propKey` prop was forwarded when it should not have been',
+            );
           } else {
             /// ...otherwise, we can't be certain that the value isn't being forwarded.
             ambiguousProps[propKey] = defaultTargetValue;
@@ -368,7 +408,10 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
         }
       }
 
-      expect(unexpectedKeys, isEmpty, reason: unindent('''
+      expect(
+        unexpectedKeys,
+        isEmpty,
+        reason: unindent('''
             Unexpected keys on forwarding target.
             
             These prop keys were found within the props of the forwarding target: 
@@ -397,18 +440,19 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
                   SomeOtherPropsMixin,
                   // Leave out the mixin(s) in question.
                 });
-          '''));
+          '''),
+      );
 
       if (ambiguousProps.isNotEmpty) {
-        fail(unindent(
-            '''
+        fail(
+          unindent('''
             Encountered ambiguous forwarded props; some unconsumed props coincide with defaults on the forwarding target, and cannot be automatically tested.
 
             Try either:
               - specifying `nonDefaultForwardingTestProps` as a Map with valid prop values that are different than the following: $ambiguousProps
               - specifying `skippedPropKeys` with the following prop keys and testing their forwarding manually: ${ambiguousProps.keys.toList()}
-            '''
-        ));
+            '''),
+        );
       }
     }
   });
@@ -420,7 +464,10 @@ void _testPropForwarding(BuilderOnlyUiFactory factory, dynamic childrenFactory()
 ///
 /// > Related: [testClassNameOverrides]
 @isTestGroup
-void testClassNameMerging(BuilderOnlyUiFactory factory, dynamic childrenFactory()) {
+void testClassNameMerging(
+  BuilderOnlyUiFactory factory,
+  dynamic childrenFactory(),
+) {
   testFunction('merges classes as expected', () {
     var builder = factory()
       ..addProp(forwardedPropBeacon, true)
@@ -428,14 +475,18 @@ void testClassNameMerging(BuilderOnlyUiFactory factory, dynamic childrenFactory(
       ..classNameBlacklist = 'blacklisted-class-1 blacklisted-class-2';
 
     var renderedInstance = render(builder(childrenFactory()));
-    final forwardingTargetNodes = getForwardingTargets(renderedInstance).map(findDomNode);
+    final forwardingTargetNodes = getForwardingTargets(renderedInstance)
+        .map(findDomNode);
 
-    expect(forwardingTargetNodes, everyElement(
+    expect(
+      forwardingTargetNodes,
+      everyElement(
         allOf(
-            hasClasses('custom-class-1 custom-class-2'),
-            excludesClasses('blacklisted-class-1 blacklisted-class-2')
-        )
-    ));
+          hasClasses('custom-class-1 custom-class-2'),
+          excludesClasses('blacklisted-class-1 blacklisted-class-2'),
+        ),
+      ),
+    );
 
     unmount(renderedInstance);
   });
@@ -444,11 +495,16 @@ void testClassNameMerging(BuilderOnlyUiFactory factory, dynamic childrenFactory(
     const customClass = 'custom-class';
 
     var renderedInstance = render(
-        (factory()..className = customClass)(childrenFactory())
+      (factory()..className = customClass)(childrenFactory()),
     );
-    var descendantsWithCustomClass = react_test_utils.scryRenderedDOMComponentsWithClass(renderedInstance, customClass);
+    var descendantsWithCustomClass = react_test_utils
+        .scryRenderedDOMComponentsWithClass(renderedInstance, customClass);
 
-    expect(descendantsWithCustomClass, hasLength(1), reason: 'expected a single element with the forwarded custom class');
+    expect(
+      descendantsWithCustomClass,
+      hasLength(1),
+      reason: 'expected a single element with the forwarded custom class',
+    );
 
     unmount(renderedInstance);
   });
@@ -461,17 +517,18 @@ void testClassNameMerging(BuilderOnlyUiFactory factory, dynamic childrenFactory(
 ///
 /// > Related: [testClassNameMerging]
 @isTestGroup
-void testClassNameOverrides(BuilderOnlyUiFactory factory, dynamic childrenFactory()) {
+void testClassNameOverrides(
+  BuilderOnlyUiFactory factory,
+  dynamic childrenFactory(),
+) {
   late Set<String> classesToOverride;
   var error;
 
   setUp(() {
     /// Render a component without any overrides to get the classes added by the component.
     var reactInstanceWithoutOverrides = render(
-        (factory()
-          ..addProp(forwardedPropBeacon, true)
-        )(childrenFactory()),
-        autoTearDown: false
+      (factory()..addProp(forwardedPropBeacon, true))(childrenFactory()),
+      autoTearDown: false,
     );
 
     // Catch and rethrow getForwardingTargets-related errors so we can use classesToOverride in the test description,
@@ -481,7 +538,7 @@ void testClassNameOverrides(BuilderOnlyUiFactory factory, dynamic childrenFactor
           .map((target) => findDomNode(target)!.classes)
           .expand((CssClassSet classSet) => classSet)
           .toSet();
-    } catch(e) {
+    } catch (e) {
       error = e;
     }
 
@@ -495,16 +552,18 @@ void testClassNameOverrides(BuilderOnlyUiFactory factory, dynamic childrenFactor
 
     // Override any added classes and verify that they are blacklisted properly.
     var reactInstance = render(
-        (factory()
-          ..addProp(forwardedPropBeacon, true)
-          ..classNameBlacklist = classesToOverride.join(' ')
-        )(childrenFactory())
+      (factory()
+        ..addProp(forwardedPropBeacon, true)
+        ..classNameBlacklist = classesToOverride.join(' '))(childrenFactory()),
     );
 
-    final forwardingTargetNodes = getForwardingTargets(reactInstance).map(findDomNode);
-    expect(forwardingTargetNodes, everyElement(
-        hasExactClasses('')
-    ), reason: '$classesToOverride not overridden');
+    final forwardingTargetNodes = getForwardingTargets(reactInstance)
+        .map(findDomNode);
+    expect(
+      forwardingTargetNodes,
+      everyElement(hasExactClasses('')),
+      reason: '$classesToOverride not overridden',
+    );
   });
 }
 
@@ -514,7 +573,10 @@ void testClassNameOverrides(BuilderOnlyUiFactory factory, dynamic childrenFactor
 ///
 /// __Note__: All required props must be provided by [factory].
 @isTestGroup
-void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) {
+void testRequiredProps(
+  BuilderOnlyUiFactory factory,
+  dynamic childrenFactory(),
+) {
   late bool isComponent2;
 
   var keyToErrorMessage = {};
@@ -532,7 +594,8 @@ void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) 
     isComponent2 = version == ReactDartComponentVersion.component2;
 
     var jacket = mount(factory()(childrenFactory()), autoTearDown: false);
-    var consumedProps = (jacket.getDartInstance() as component_base.UiComponent).consumedProps!;
+    var consumedProps =
+        (jacket.getDartInstance() as component_base.UiComponent).consumedProps!;
     jacket.unmount();
 
     for (var consumedProp in consumedProps) {
@@ -551,32 +614,33 @@ void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) 
   });
 
   testFunction('throws (component1) or logs the correct errors (component2) when the required prop is not set or is null', () {
-    void component1RequiredPropsTest(){
+    void component1RequiredPropsTest() {
       for (var propKey in requiredProps) {
-        final reactComponentFactory = factory()
-            .componentFactory as ReactDartComponentFactoryProxy; // ignore: avoid_as
+        final reactComponentFactory =
+            factory().componentFactory
+                as ReactDartComponentFactoryProxy; // ignore: avoid_as
 
         // Props that are defined in the default props map will never not be set.
         if (!reactComponentFactory.defaultProps.containsKey(propKey)) {
           var badRenderer = () =>
-              render((factory()
-                ..remove(propKey)
-              )(childrenFactory()));
+              render((factory()..remove(propKey))(childrenFactory()));
 
-          expect(badRenderer,
-              throwsPropError_Required(propKey, keyToErrorMessage[propKey]),
-              reason: '$propKey is not set');
+          expect(
+            badRenderer,
+            throwsPropError_Required(propKey, keyToErrorMessage[propKey]),
+            reason: '$propKey is not set',
+          );
         }
 
         var propsToAdd = {propKey: null};
         var badRenderer = () =>
-            render((factory()
-              ..addAll(propsToAdd)
-            )(childrenFactory()));
+            render((factory()..addAll(propsToAdd))(childrenFactory()));
 
-        expect(badRenderer,
-            throwsPropError_Required(propKey, keyToErrorMessage[propKey]),
-            reason: '$propKey is set to null');
+        expect(
+          badRenderer,
+          throwsPropError_Required(propKey, keyToErrorMessage[propKey]),
+          reason: '$propKey is set to null',
+        );
       }
     }
 
@@ -586,31 +650,48 @@ void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) 
       var consoleErrors = <String?>[];
       final originalConsoleError = context['console']['error'] as JsFunction;
       addTearDown(() => context['console']['error'] = originalConsoleError);
-      context['console']['error'] = JsFunction.withThis((self, [message, arg1, arg2, arg3,  arg4, arg5]) {
-        if(!shouldFilterOutLog(message)) {
+      context['console']['error'] = JsFunction.withThis((
+        self, [
+        message,
+        arg1,
+        arg2,
+        arg3,
+        arg4,
+        arg5,
+      ]) {
+        if (!shouldFilterOutLog(message)) {
           consoleErrors.add(message);
-          originalConsoleError
-              .apply([message, arg1, arg2, arg3, arg4, arg5], thisArg: self);
+          originalConsoleError.apply([
+            message,
+            arg1,
+            arg2,
+            arg3,
+            arg4,
+            arg5,
+          ], thisArg: self);
         }
       });
 
-      final reactComponentFactory = factory().componentFactory as
-          ReactDartComponentFactoryProxy2; // ignore: avoid_as
+      final reactComponentFactory =
+          factory().componentFactory
+              as ReactDartComponentFactoryProxy2; // ignore: avoid_as
 
       for (var propKey in requiredProps) {
         if (!reactComponentFactory.defaultProps.containsKey(propKey)) {
-
           try {
-            mount((factory()
-              ..remove(propKey)
-            )(childrenFactory()));
-          } catch (_){}
+            mount((factory()..remove(propKey))(childrenFactory()));
+          } catch (_) {}
 
-          expect(consoleErrors, isNotEmpty, reason: 'should have outputted a warning');
+          expect(
+            consoleErrors,
+            isNotEmpty,
+            reason: 'should have outputted a warning',
+          );
 
           if (keyToErrorMessage[propKey] != '') {
-            expect(consoleErrors, [contains(keyToErrorMessage[propKey])],
-                reason: '$propKey is not set');
+            expect(consoleErrors, [
+              contains(keyToErrorMessage[propKey]),
+            ], reason: '$propKey is not set');
           }
 
           consoleErrors = [];
@@ -620,16 +701,19 @@ void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) 
         var propsToAdd = {propKey: null};
 
         try {
-          mount((factory()
-            ..addAll(propsToAdd)
-          )(childrenFactory()));
+          mount((factory()..addAll(propsToAdd))(childrenFactory()));
         } catch (_) {}
 
-        expect(consoleErrors, isNotEmpty, reason: 'should have outputted a warning');
+        expect(
+          consoleErrors,
+          isNotEmpty,
+          reason: 'should have outputted a warning',
+        );
 
         if (keyToErrorMessage[propKey] != '') {
-          expect(consoleErrors, [contains(keyToErrorMessage[propKey])],
-              reason: '$propKey is not set');
+          expect(consoleErrors, [
+            contains(keyToErrorMessage[propKey]),
+          ], reason: '$propKey is not set');
         }
 
         consoleErrors = [];
@@ -637,26 +721,39 @@ void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) 
       }
     }
 
-    isComponent2 ? component2RequiredPropsTest() : component1RequiredPropsTest();
+    isComponent2
+        ? component2RequiredPropsTest()
+        : component1RequiredPropsTest();
   });
 
   testFunction('nullable props', () {
     if (!isComponent2) {
       for (var propKey in nullableProps) {
-        final reactComponentFactory = factory().componentFactory as
-          ReactDartComponentFactoryProxy; // ignore: avoid_as
+        final reactComponentFactory =
+            factory().componentFactory
+                as ReactDartComponentFactoryProxy; // ignore: avoid_as
         // Props that are defined in the default props map will never not be set.
         if (!reactComponentFactory.defaultProps.containsKey(propKey)) {
-          var badRenderer = () => render((factory()..remove(propKey))(childrenFactory()));
+          var badRenderer = () =>
+              render((factory()..remove(propKey))(childrenFactory()));
 
-          expect(badRenderer, throwsPropError_Required(propKey, keyToErrorMessage[propKey]), reason: 'should throw when the required, nullable prop $propKey is not set');
+          expect(
+            badRenderer,
+            throwsPropError_Required(propKey, keyToErrorMessage[propKey]),
+            reason:
+                'should throw when the required, nullable prop $propKey is not set',
+          );
 
           var propsToAdd = {propKey: null};
-          badRenderer = () => render((factory()
-            ..addAll(propsToAdd)
-          )(childrenFactory()));
+          badRenderer = () =>
+              render((factory()..addAll(propsToAdd))(childrenFactory()));
 
-          expect(badRenderer, returnsNormally, reason: 'does not throw when the required, nullable prop $propKey is set to null');
+          expect(
+            badRenderer,
+            returnsNormally,
+            reason:
+                'does not throw when the required, nullable prop $propKey is set to null',
+          );
         }
       }
     } else {
@@ -665,29 +762,48 @@ void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) 
       var consoleErrors = <String?>[];
       final originalConsoleError = context['console']['error'] as JsFunction;
       addTearDown(() => context['console']['error'] = originalConsoleError);
-      context['console']['error'] = JsFunction.withThis((self, [message, arg1, arg2, arg3,  arg4, arg5]) {
-        if(!shouldFilterOutLog(message)) {
+      context['console']['error'] = JsFunction.withThis((
+        self, [
+        message,
+        arg1,
+        arg2,
+        arg3,
+        arg4,
+        arg5,
+      ]) {
+        if (!shouldFilterOutLog(message)) {
           consoleErrors.add(message);
-          originalConsoleError
-              .apply([message, arg1, arg2, arg3, arg4, arg5], thisArg: self);
+          originalConsoleError.apply([
+            message,
+            arg1,
+            arg2,
+            arg3,
+            arg4,
+            arg5,
+          ], thisArg: self);
         }
       });
 
-      final reactComponentFactory = factory().componentFactory as
-          ReactDartComponentFactoryProxy2; // ignore: avoid_as
+      final reactComponentFactory =
+          factory().componentFactory
+              as ReactDartComponentFactoryProxy2; // ignore: avoid_as
 
       for (var propKey in nullableProps) {
         // Props that are defined in the default props map will never not be set.
         if (!reactComponentFactory.defaultProps.containsKey(propKey)) {
           try {
-            mount((factory()
-              ..remove(propKey)
-            )(childrenFactory()));
-          } catch(_) {}
-          expect(consoleErrors, isNotEmpty, reason: 'should have outputted a warning');
+            mount((factory()..remove(propKey))(childrenFactory()));
+          } catch (_) {}
+          expect(
+            consoleErrors,
+            isNotEmpty,
+            reason: 'should have outputted a warning',
+          );
 
           if (keyToErrorMessage[propKey] != '') {
-            expect(consoleErrors, [contains(keyToErrorMessage[propKey])], reason: '$propKey is not set');
+            expect(consoleErrors, [
+              contains(keyToErrorMessage[propKey]),
+            ], reason: '$propKey is not set');
           }
 
           consoleErrors = [];
@@ -697,12 +813,14 @@ void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) 
         var propsToAdd = {propKey: null};
 
         try {
-          mount((factory()
-            ..addAll(propsToAdd)
-          )(childrenFactory()));
+          mount((factory()..addAll(propsToAdd))(childrenFactory()));
         } catch (_) {}
 
-        expect(consoleErrors, isEmpty, reason: 'should not have output a warning');
+        expect(
+          consoleErrors,
+          isEmpty,
+          reason: 'should not have output a warning',
+        );
 
         consoleErrors = [];
         PropTypes.resetWarningCache();
@@ -720,9 +838,15 @@ void testRequiredProps(BuilderOnlyUiFactory factory, dynamic childrenFactory()) 
 /// Return the components to which `props` have been forwarded.
 ///
 /// > Identified using the [forwardedPropBeacon] prop key.
-List getForwardingTargets(reactInstance, {int expectedTargetCount = 1, shallowRendered = false}) {
+List getForwardingTargets(
+  reactInstance, {
+  int expectedTargetCount = 1,
+  shallowRendered = false,
+}) {
   if (!forwardedPropBeacon.startsWith('data-')) {
-    throw Exception('forwardedPropBeacon must begin with "data-" so that is a valid HTML attribute.');
+    throw Exception(
+      'forwardedPropBeacon must begin with "data-" so that is a valid HTML attribute.',
+    );
   }
 
   List forwardingTargets;
@@ -759,13 +883,20 @@ List getForwardingTargets(reactInstance, {int expectedTargetCount = 1, shallowRe
     }
   } else {
     // Filter out non-DOM components (e.g., React.DOM.Button uses composite components to render)
-    forwardingTargets = findDescendantsWithProp(reactInstance, forwardedPropBeacon);
-    forwardingTargets = forwardingTargets.where(react_test_utils.isDOMComponent).toList();
+    forwardingTargets = findDescendantsWithProp(
+      reactInstance,
+      forwardedPropBeacon,
+    );
+    forwardingTargets = forwardingTargets
+        .where(react_test_utils.isDOMComponent)
+        .toList();
   }
 
   if (forwardingTargets.length != expectedTargetCount) {
-    throw StateError('Unexpected number of forwarding targets: ${forwardingTargets.length};'
-        ' make sure a component with addUnconsumedProps/addUnconsumedDomProps is being rendered.');
+    throw StateError(
+      'Unexpected number of forwarding targets: ${forwardingTargets.length};'
+      ' make sure a component with addUnconsumedProps/addUnconsumedDomProps is being rendered.',
+    );
   }
   return forwardingTargets;
 }

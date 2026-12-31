@@ -17,20 +17,20 @@ import 'package:over_react_test/src/over_react_test/wrapper_component.dart';
 
 part 'test_common_component_new_boilerplate.over_react.g.dart';
 
-UiFactory<TestCommonForwardingProps> TestCommonForwarding =
-    castUiFactory(_$TestCommonForwarding); // ignore: undefined_identifier
+UiFactory<TestCommonForwardingProps> TestCommonForwarding = castUiFactory(
+  _$TestCommonForwarding,
+); // ignore: undefined_identifier
 
 class TestCommonForwardingProps = UiProps
     with ShouldBeForwardedProps, ShouldNotBeForwardedProps;
 
-class TestCommonForwardingComponent extends UiComponent2<TestCommonForwardingProps> {
+class TestCommonForwardingComponent
+    extends UiComponent2<TestCommonForwardingProps> {
   @override
   get defaultProps => (newProps()..propKeysToForwardAnyways = []);
 
   @override
-  get consumedProps => [
-        propsMeta.forMixin(ShouldNotBeForwardedProps),
-      ];
+  get consumedProps => [propsMeta.forMixin(ShouldNotBeForwardedProps)];
 
   @override
   render() {
@@ -41,8 +41,7 @@ class TestCommonForwardingComponent extends UiComponent2<TestCommonForwardingPro
         for (var key in (props.propKeysToForwardAnyways ?? [])) {
           p[key] = props[key];
         }
-      })
-    )(props.children);
+      }))(props.children);
   }
 }
 
@@ -57,17 +56,19 @@ mixin ShouldNotBeForwardedProps on UiProps {
 }
 
 UiFactory<TestCommonDomOnlyForwardingProps> TestCommonDomOnlyForwarding =
-    castUiFactory(_$TestCommonDomOnlyForwarding); // ignore: undefined_identifier
+    castUiFactory(
+      _$TestCommonDomOnlyForwarding,
+    ); // ignore: undefined_identifier
 
 class TestCommonDomOnlyForwardingProps = UiProps
     with ShouldBeForwardedProps, ShouldNotBeForwardedProps;
 
-class TestCommonDomOnlyForwardingComponent extends UiComponent2<TestCommonDomOnlyForwardingProps> {
+class TestCommonDomOnlyForwardingComponent
+    extends UiComponent2<TestCommonDomOnlyForwardingProps> {
   @override
   render() {
     return (Dom.div()
       ..modifyProps(addUnconsumedDomProps)
-      ..className = forwardingClassNameBuilder().toClassName()
-    )(props.children);
+      ..className = forwardingClassNameBuilder().toClassName())(props.children);
   }
 }

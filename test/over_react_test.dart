@@ -18,7 +18,8 @@ library test_util_test;
 import 'package:over_react/over_react.dart';
 import 'package:test/test.dart';
 
-import 'over_react_test/common_component_util_test.dart' as common_component_util_test;
+import 'over_react_test/common_component_util_test.dart'
+    as common_component_util_test;
 import 'over_react_test/console_log_utils_test.dart' as prop_type_util_test;
 import 'over_react_test/custom_matchers_test.dart' as custom_matchers_test;
 import 'over_react_test/dom_util_test.dart' as test_util_dom_util_test;

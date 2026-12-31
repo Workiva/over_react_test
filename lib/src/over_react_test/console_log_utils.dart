@@ -19,8 +19,9 @@ import 'package:react/react_client/react_interop.dart';
 
 /// Intercept console.error calls and silence warnings for each react_dom.render call,
 /// until at the very least createRoot is made available in react-dart.
-bool shouldFilterOutLog(String log) =>
-    log.startsWith('Warning: ReactDOM.render is no longer supported in React 18.');
+bool shouldFilterOutLog(String log) => log.startsWith(
+  'Warning: ReactDOM.render is no longer supported in React 18.',
+);
 
 /// Runs a provided callback and returns the logs that occur during the runtime
 /// of that function.
@@ -54,15 +55,28 @@ List<String?> recordConsoleLogs(
 
   for (var config in logTypeToCapture) {
     consoleRefs[config] = context['console'][config];
-    context['console'][config] =
-        JsFunction.withThis((self, [message, arg1, arg2, arg3, arg4, arg5]) {
-          if(!shouldFilterOutLog(message)) {
-            // NOTE: Using console.log or print within this function will cause an infinite
-            // loop when the logType is set to `log`.
-            consoleLogs.add(message);
-            consoleRefs[config]!
-                .apply([message, arg1, arg2, arg3, arg4, arg5], thisArg: self);
-          }
+    context['console'][config] = JsFunction.withThis((
+      self, [
+      message,
+      arg1,
+      arg2,
+      arg3,
+      arg4,
+      arg5,
+    ]) {
+      if (!shouldFilterOutLog(message)) {
+        // NOTE: Using console.log or print within this function will cause an infinite
+        // loop when the logType is set to `log`.
+        consoleLogs.add(message);
+        consoleRefs[config]!.apply([
+          message,
+          arg1,
+          arg2,
+          arg3,
+          arg4,
+          arg5,
+        ], thisArg: self);
+      }
     });
   }
 
@@ -103,15 +117,28 @@ FutureOr<List<String?>> recordConsoleLogsAsync(
 
   for (var config in logTypeToCapture) {
     consoleRefs[config] = context['console'][config];
-    context['console'][config] =
-        JsFunction.withThis((self, [message, arg1, arg2, arg3, arg4, arg5]) {
-          if(!shouldFilterOutLog(message)) {
-            // NOTE: Using console.log or print within this function will cause an infinite
-            // loop when the logType is set to `log`.
-            consoleLogs.add(message);
-            consoleRefs[config]!
-                .apply([message, arg1, arg2, arg3, arg4, arg5], thisArg: self);
-          }
+    context['console'][config] = JsFunction.withThis((
+      self, [
+      message,
+      arg1,
+      arg2,
+      arg3,
+      arg4,
+      arg5,
+    ]) {
+      if (!shouldFilterOutLog(message)) {
+        // NOTE: Using console.log or print within this function will cause an infinite
+        // loop when the logType is set to `log`.
+        consoleLogs.add(message);
+        consoleRefs[config]!.apply([
+          message,
+          arg1,
+          arg2,
+          arg3,
+          arg4,
+          arg5,
+        ], thisArg: self);
+      }
     });
   }
 
@@ -134,7 +161,7 @@ FutureOr<List<String?>> recordConsoleLogsAsync(
 void _resetPropTypeWarningCache() {
   try {
     PropTypes.resetWarningCache();
-  } catch(_){}
+  } catch (_) {}
 }
 
 /// Configuration class that sets options within [recordConsoleLogs] and

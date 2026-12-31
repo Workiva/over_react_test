@@ -15,7 +15,8 @@
 import 'dart:html';
 
 import 'package:over_react/over_react.dart' as over_react;
-import 'package:over_react_test/src/over_react_test/react_util.dart' as react_util;
+import 'package:over_react_test/src/over_react_test/react_util.dart'
+    as react_util;
 import 'package:react/react.dart' as react;
 import 'package:react/react_client/react_interop.dart' show ReactComponent;
 import 'package:react/react_test_utils.dart' as react_test_utils;
@@ -44,50 +45,64 @@ import './zone_util.dart';
 /// To render into a node attached to document.body, as opposed to a detached node, set [attachedToDocument] to true.
 ///
 /// To have the instance not automatically unmounted when the test if over set [autoTearDown] to `false`.
-TestJacket<T> mount<T extends react.Component>(over_react.ReactElement reactElement, {
-    Element? mountNode,
-    bool attachedToDocument = false,
-    bool autoTearDown = true
+TestJacket<T> mount<T extends react.Component>(
+  over_react.ReactElement reactElement, {
+  Element? mountNode,
+  bool attachedToDocument = false,
+  bool autoTearDown = true,
 }) {
-  return TestJacket<T>._(reactElement,
-      mountNode: mountNode,
-      attachedToDocument: attachedToDocument,
-      autoTearDown: autoTearDown
+  return TestJacket<T>._(
+    reactElement,
+    mountNode: mountNode,
+    attachedToDocument: attachedToDocument,
+    autoTearDown: autoTearDown,
   );
 }
 
 /// Provides more a more consistent and easier to use API to test and manipulate a rendered [ReactComponent].
 class TestJacket<T extends react.Component> {
-
-  TestJacket._(over_react.ReactElement reactElement, {Element? mountNode, this.attachedToDocument = false, this.autoTearDown = true})
-      : mountNode = mountNode ?? (DivElement()
-    ..style.height = '800px'
-    ..style.width = '800px') {
+  TestJacket._(
+    over_react.ReactElement reactElement, {
+    Element? mountNode,
+    this.attachedToDocument = false,
+    this.autoTearDown = true,
+  }) : mountNode =
+           mountNode ??
+           (DivElement()
+             ..style.height = '800px'
+             ..style.width = '800px') {
     _render(reactElement);
   }
 
-  /* [1] */ Object? _renderedInstance;
+  /* [1] */
+  Object? _renderedInstance;
   final Element mountNode;
   final bool attachedToDocument;
   final bool autoTearDown;
   bool _isMounted = false;
 
-  bool get _isCompositeComponent => react_test_utils.isCompositeComponent(_renderedInstance);
-  bool get _isDomComponent => react_test_utils.isDOMComponent(_renderedInstance);
+  bool get _isCompositeComponent =>
+      react_test_utils.isCompositeComponent(_renderedInstance);
+  bool get _isDomComponent =>
+      react_test_utils.isDOMComponent(_renderedInstance);
 
   void _render(over_react.ReactElement reactElement) {
     setComponentZone();
 
     _isMounted = true;
     _renderedInstance = attachedToDocument
-        ? react_util.renderAttachedToDocument(reactElement,
+        ? react_util.renderAttachedToDocument(
+            reactElement,
             container: mountNode,
             autoTearDown: autoTearDown,
-            autoTearDownCallback: unmount)
-        : react_util.render(reactElement,
+            autoTearDownCallback: unmount,
+          )
+        : react_util.render(
+            reactElement,
             container: mountNode,
             autoTearDown: autoTearDown,
-            autoTearDownCallback: unmount);
+            autoTearDownCallback: unmount,
+          );
   }
 
   /// Rerenders the [reactElement] into the same [mountNode].
@@ -118,8 +133,9 @@ class TestJacket<T extends react.Component> {
     // [1] Adding an additional check for dom components here because the current behavior when `_renderedInstance` is
     //     a DOM component (Element) - does not throw. The cast to `ReactComponent` - while not "sound", is harmless
     //     since it is an anonymous JS interop class - not a Dart type.
-    if (!_isCompositeComponent && /*[1]*/!_isDomComponent) {
-      throw StateError(over_react.unindent('''
+    if (!_isCompositeComponent && /*[1]*/ !_isDomComponent) {
+      throw StateError(
+        over_react.unindent('''
           getInstance() is only supported when the rendered object is a composite (class based) component.
           
           If you are rendering a function component, and are trying to:
@@ -133,7 +149,8 @@ class TestJacket<T extends react.Component> {
               
           2. Access / query for a DOM node rendered by the function component, then try using `queryByTestId` with `mountNode`:
               queryByTestId(jacket.mountNode, 'yourTestId')
-      '''));
+      '''),
+      );
     }
 
     return _renderedInstance as ReactComponent;
@@ -147,7 +164,8 @@ class TestJacket<T extends react.Component> {
   Map getProps() {
     if (!_isCompositeComponent) {
       throw StateError(
-          'getProps() is only supported when the rendered object is a composite (class based) component.');
+        'getProps() is only supported when the rendered object is a composite (class based) component.',
+      );
     }
 
     return over_react.getProps(getInstance());
@@ -170,7 +188,8 @@ class TestJacket<T extends react.Component> {
   /// >     ```
   Element? getNode() {
     if (!_isCompositeComponent && !_isDomComponent) {
-      throw StateError(over_react.unindent('''
+      throw StateError(
+        over_react.unindent('''
         getNode() is only supported when the rendered object is a DOM or composite (class based) component.
          
         If you are rendering a function component:
@@ -179,7 +198,8 @@ class TestJacket<T extends react.Component> {
             jacket.mountNode.querySelector(someSelectorThatTargetsTheRootNode)
             // or
             queryByTestId(jacket.mountNode, yourRootNodeTestId)
-      '''));
+      '''),
+      );
     }
 
     return over_react.findDomNode(_renderedInstance);
@@ -197,9 +217,10 @@ class TestJacket<T extends react.Component> {
     //     consumer attempts to make a call on the "Dart instance" they have requested - we don't want this change
     //     to cause new exceptions in a scenario where the consumer was storing a null value and then simply
     //     not using it in their test.
-    if (!_isCompositeComponent && /*[1]*/!_isDomComponent) {
+    if (!_isCompositeComponent && /*[1]*/ !_isDomComponent) {
       throw StateError(
-          'getDartInstance() is only supported when the rendered object is a composite (class based) component.');
+        'getDartInstance() is only supported when the rendered object is a composite (class based) component.',
+      );
     }
 
     return over_react.getDartComponent(_renderedInstance);
@@ -222,7 +243,8 @@ class TestJacket<T extends react.Component> {
   void setState(newState, [callback()?]) {
     if (!_isCompositeComponent) {
       throw StateError(
-          'setState() is only supported when the rendered object is a composite (class based) component.');
+        'setState() is only supported when the rendered object is a composite (class based) component.',
+      );
     }
 
     getDartInstance()!.setState(newState, callback);
