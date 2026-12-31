@@ -28,8 +28,8 @@ import './helper_components/sample_component2.dart';
 /// tries to stamp an identity hash code onto it.
 final _skipPrettyPrintFrozenObjectOnDdc =
     const bool.fromEnvironment('dart.tool.dart2js')
-        ? false
-        : 'DDC cannot pretty-print frozen ReactElements in expect failure messages';
+    ? false
+    : 'DDC cannot pretty-print frozen ReactElements in expect failure messages';
 
 /// Main entry point for CustomMatchers testing
 main() {

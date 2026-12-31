@@ -366,8 +366,8 @@ void _testPropForwarding(
         final forwardingTargetType =
             (forwardingTarget as ReactElement).type as ReactClass;
         late Map forwardingTargetDefaults;
+        // ignore: invalid_use_of_protected_member
         switch (forwardingTargetType.dartComponentVersion) {
-          // ignore: invalid_use_of_protected_member
           case ReactDartComponentVersion
               .component: // ignore: invalid_use_of_protected_member
             forwardingTargetDefaults = forwardingTargetType

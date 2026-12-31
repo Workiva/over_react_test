@@ -1,4 +1,7 @@
 # OverReact Test Changelog
+## Unreleased
+* Format with Dart 3.13 ([#188](https://github.com/Workiva/over_react_test/pull/188))
+
 ## 3.0.5
 * Increase minimum Dart SDK version to 3.13.0 ([#187](https://github.com/Workiva/over_react_test/pull/187))
 
