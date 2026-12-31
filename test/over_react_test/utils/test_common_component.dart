@@ -49,7 +49,7 @@ class TestCommonComponent extends UiComponent<TestCommonProps> {
 }
 
 @PropsMixin()
-abstract class PropsThatShouldBeForwarded {
+abstract mixin class PropsThatShouldBeForwarded {
   // To ensure the codemod regression checking works properly, please keep this
   // field at the top of the class!
   // ignore: undefined_identifier, undefined_class, const_initialized_with_non_constant_value
@@ -61,7 +61,7 @@ abstract class PropsThatShouldBeForwarded {
 }
 
 @PropsMixin()
-abstract class PropsThatShouldNotBeForwarded {
+abstract mixin class PropsThatShouldNotBeForwarded {
   // To ensure the codemod regression checking works properly, please keep this
   // field at the top of the class!
   // ignore: undefined_identifier, undefined_class, const_initialized_with_non_constant_value

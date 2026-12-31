@@ -16,7 +16,6 @@
 library test_util_test;
 
 import 'package:over_react/over_react.dart';
-import 'package:react/react_client.dart';
 import 'package:test/test.dart';
 
 import 'over_react_test/common_component_util_test.dart' as common_component_util_test;
